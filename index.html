@@ -239,7 +239,7 @@ if(template!==0){
     lay(c,W,H);return;
   }
   if(template===5||template===6||template===7||template===8){
-    var eventMode=template===8,heroRatio=(selectedTemplate>8?Math.max(20,Math.min(70,parseInt(selectedOption.dataset.hero,10)||$('heroHeight').value)):+$('heroHeight').value)/100,cardRatio=(selectedTemplate>8?Math.max(55,Math.min(98,parseInt(selectedOption.dataset.card,10)||$('cardWidth').value)):+$('cardWidth').value)/100,foot=H*(Math.max(8,Math.min(22,parseInt($('footerHeight').value,10)||12))/100),body=H-foot;
+    var eventMode=template===8,heroRatio=(+$('heroHeight').value)/100,cardRatio=(+$('cardWidth').value)/100,foot=H*(Math.max(8,Math.min(22,parseInt($('footerHeight').value,10)||12))/100),body=H-foot;
     var panelColor=$('panelColor').value||'#fff8e9',footerColor=$('footerColor').value||'#7f1d1d';
     var imageRect,textRect;
     if(template===5){var splitW=W*(Math.max(38,Math.min(62,+$('panelWidth').value||46))/100);imageRect={x:0,y:0,w:W-splitW,h:body};textRect={x:W-splitW+W*.015,y:body*.045,w:splitW-W*.03,h:body*.91}}
@@ -302,7 +302,7 @@ if(k==='name'){B(c,x0,y,w,h,col,1);T(c,v('name'),cx,m,w-h*1.4,h-26,h*.62*S,'700'
 y+=h+gp});lay(c,W,H)}
 function updateCustom(){ $('customDims').style.display=$('platform').value==='custom'?'block':'none';draw() } $('platform').onchange=updateCustom;['tpl','sc','lay','side','customW','customH','panelColor','panelWidth','footerColor','footerHeight','heroHeight','cardWidth','c1','c2','c3','sl','lf','lweight','lstyle','lalign','lstroke','lstrokew'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
 function st(t){$('st').textContent=t}
-$('heroHeight').oninput=function(){ $('heroHeightVal').textContent=this.value+'%';draw() };$('cardWidth').oninput=function(){ $('cardWidthVal').textContent=this.value+'%';draw() };
+$('heroHeight').oninput=function(){ $('heroHeightVal').textContent=this.value+'%';draw() };$('cardWidth').oninput=function(){ $('cardWidthVal').textContent=this.value+'%';draw() };$('tpl').onchange=function(){var o=this.selectedOptions[0];if(+this.value>8){$('heroHeight').value=o.dataset.hero||43;$('cardWidth').value=o.dataset.card||88;$('heroHeightVal').textContent=$('heroHeight').value+'%';$('cardWidthVal').textContent=$('cardWidth').value+'%';if(+o.dataset.base===5)$('panelWidth').value=46}draw()};
 function parse(t){
 var raw=String(t==null?'':t).trim();
 raw=raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
