@@ -64,28 +64,6 @@ function cleanDesign(value) {
   };
 }
 
-function applyKnownTheme(prompt, design) {
-  const p = String(prompt || "").replace(/[\\s\\u200b-\\u200d\\ufeff]/g, "");
-  // Lock well-known festival names so the model cannot silently substitute another festival.
-  if (/(দুর্গাপূজা|দুর্গাপুজো|শারদীয়দুর্গোৎসব|মহালয়া)/.test(p)) {
-    design.pre = "শুভ";
-    design.title = "দুর্গাপূজা";
-    design.upl = "উপলক্ষে";
-    design.big = "সকলকে জানাই শুভেচ্ছা";
-    design.msg = "মা দুর্গার আশীর্বাদে সবার জীবন ভরে উঠুক সুখ, শান্তি ও সমৃদ্ধিতে।";
-    design.il = "";
-    design.iv = "";
-    design.ir = "";
-    design.scene = 2;
-    design.layout = 1;
-    design.c1 = "#9f1239";
-    design.c2 = "#fff4c2";
-    design.c3 = "#7f1d1d";
-    return "A richly detailed, elegant Bengali Durga Puja festival background in portrait format. Show a beautiful traditional Goddess Durga idol with ten arms and her lion, festive pandal decorations, warm golden lights, red and gold Bengali festive motifs, subtle dhak drums and autumn kash flowers. Make the Durga idol unmistakably the central subject. This is DURGA PUJA only: absolutely no Chhath Puja, no sun worship, no river arghya, no Eid, no Christmas. Keep generous clean negative space for separately rendered Bengali typography. No text, no letters, no logos, no watermark.";
-  }
-  return "";
-}
-
 async function makeDesign(env, prompt) {
   const instruction = [
     "You are an expert Bengali poster copywriter and layout planner.",
