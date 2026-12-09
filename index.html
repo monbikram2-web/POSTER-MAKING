@@ -59,7 +59,8 @@ small{color:var(--mut)}
 <div><label for="platform">কোথায় প্রকাশ করবেন?</label><select id="platform"><option value="fb">ফেসবুক পোস্ট</option><option value="ig">ইনস্টাগ্রাম পোস্ট</option><option value="wa">হোয়াটসঅ্যাপ স্ট্যাটাস</option><option value="story">ইনস্টাগ্রাম/ফেসবুক স্টোরি বা রিল</option><option value="yt">ইউটিউব থাম্বনেইল</option><option value="land">ওয়েবসাইট/ল্যান্ডস্কেপ ব্যানার</option><option value="custom">নিজের নির্ধারিত মাপ</option></select></div>
 <div><label for="side">লেখা কোন পাশে থাকবে?</label><select id="side"><option value="left">লেখা বাঁদিকে, ছবি ডানদিকে</option><option value="right">লেখা ডানদিকে, ছবি বাঁদিকে</option></select></div>
 <div><label for="lay">পুরনো বিন্যাস</label><select id="lay"><option value="0">ডানদিকে</option><option value="1">মাঝখানে</option></select></div>
-<div><label for="size">আকার</label><select id="size"><option value="0">বর্গাকার</option><option value="1">পোর্ট্রেট</option><option value="2">স্টোরি</option></select></div>
+<div><label for="size">নিজস্ব অনুপাত (কাস্টম মাধ্যম)</label><select id="size"><option value="0">বর্গাকার</option><option value="1">পোর্ট্রেট</option><option value="2">লম্বা স্টোরি</option></select></div>
+<div id="customDims" style="display:none"><label>নিজের পছন্দের মাপ (পিক্সেল)</label><div class="row"><div><input id="customW" type="number" min="320" max="3000" value="1080" aria-label="প্রস্থ"></div><div><input id="customH" type="number" min="320" max="4000" value="1350" aria-label="উচ্চতা"></div></div><small>প্রস্থ ও উচ্চতা ৩২০–৩০০০/৪০০০ পিক্সেলের মধ্যে দিন।</small></div>
 </div>
 <div class="row">
 <div><label for="c1">বার্তা-বাক্সের রং</label><input type="color" id="c1" value="#8a0f1a"></div>
@@ -122,7 +123,7 @@ function P(c,x,y,w,h){c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=10;r
 function T(c,t,cx,cy,w,h,mf,wt,ml,fill,st){var fs,l=[];for(fs=mf;fs>=16;fs-=2){c.font=wt+' '+fs+'px '+FF;l=wrap(c,t,w);if(l.length<=ml&&l.length*fs*1.32<=h)break}var lh=fs*1.32,y0=cy-(l.length-1)*lh/2;c.textAlign='center';c.textBaseline='middle';l.forEach(function(s,i){if(st){c.lineJoin='round';c.lineWidth=fs*.14;c.strokeStyle=st;c.strokeText(s,cx,y0+i*lh)}c.fillStyle=fill;c.fillText(s,cx,y0+i*lh)})}
 function v(k){return $('f_'+k).value.trim()}
 function draw(){
-var z=SZ[+$('size').value],PM={fb:[1080,1350],ig:[1080,1080],wa:[1080,1920],story:[1080,1920],yt:[1280,720],land:[1200,630]},pd=PM[$('platform').value]||z,W=BASE?BASE.w:pd[0],H=BASE?BASE.h:pd[1];cv.width=W;cv.height=H;var c=cv.getContext('2d');
+var z=SZ[+$('size').value],PM={fb:[1080,1350],ig:[1080,1080],wa:[1080,1920],story:[1080,1920],yt:[1280,720],land:[1200,630]},pd=PM[$('platform').value]||z;if($('platform').value==='custom'){pd=[Math.max(320,Math.min(3000,parseInt($('customW').value,10)||1080)),Math.max(320,Math.min(4000,parseInt($('customH').value,10)||1350))]}var W=BASE?BASE.w:pd[0],H=BASE?BASE.h:pd[1];cv.width=W;cv.height=H;var c=cv.getContext('2d');
 if(BASE){c.drawImage(BASE.img,0,0,W,H);lay(c,W,H);return}
 if(AI_BG){var ar=Math.max(W/AI_BG.width,H/AI_BG.height),iw=AI_BG.width*ar,ih=AI_BG.height*ar;c.drawImage(AI_BG,(W-iw)/2,(H-ih)/2,iw,ih)}else scene(c,W,H,+$('sc').value===9?0:+$('sc').value);
 var template=+$('tpl').value;var mid=$('lay').value==='1',x0=mid?70:W*.38,x1=W-(mid?70:48),w=x1-x0,cx=(x0+x1)/2,S=$('sl').value/100,col=$('c1').value,tc=$('c2').value,hc=$('c3').value,top=70,R,cy;
@@ -190,7 +191,7 @@ if(ir)T(c,ir,(ir&&L)?x0+lw+(w-lw)/2:cx,y+h/2,((ir&&L)?w-lw:w)-30,h-24,h*.3*S,'70
 if(k==='nl'){P(c,cx-w*.22,y,w*.44,h);T(c,'শুভেচ্ছান্তে',cx,m,w*.4,h-8,h*.62*S,'700',1,col,null)}
 if(k==='name'){B(c,x0,y,w,h,col,1);T(c,v('name'),cx,m,w-h*1.4,h-26,h*.62*S,'700',1,tc,null)}
 y+=h+gp});lay(c,W,H)}
-['tpl','sc','lay','size','platform','side','c1','c2','c3','sl'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
+function updateCustom(){ $('customDims').style.display=$('platform').value==='custom'?'block':'none';draw() } $('platform').onchange=updateCustom;['tpl','sc','lay','size','side','customW','customH','c1','c2','c3','sl'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
 function st(t){$('st').textContent=t}
 function parse(t){
 var raw=String(t==null?'':t).trim();
