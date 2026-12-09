@@ -17,11 +17,16 @@ function json(data, status = 200) {
 
 function readText(result) {
   if (typeof result === "string") return result;
-  return result?.response
-    || result?.choices?.[0]?.message?.content
-    || result?.output_text
-    || result?.text
-    || "";
+  const content = result?.response
+    ?? result?.choices?.[0]?.message?.content
+    ?? result?.output_text
+    ?? result?.text
+    ?? "";
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content.map(part => typeof part === "string" ? part : (part?.text || "")).join("\\n");
+  }
+  return "";
 }
 
 function extractJson(text) {
@@ -104,7 +109,9 @@ async function makeDesign(env, prompt) {
       { role: "user", content: prompt }
     ],
     max_tokens: 900,
-    temperature: 0.45
+    temperature: 0.2,
+    chat_template_kwargs: { enable_thinking: false },
+    response_format: { type: "json_object" }
   });
   let parsed;
   try {
@@ -117,7 +124,9 @@ async function makeDesign(env, prompt) {
         { role: "user", content: prompt + "\\n\\nYour previous response was not valid JSON. Return the complete poster design again as one valid JSON object with every required key. Do not omit keys." }
       ],
       max_tokens: 1100,
-      temperature: 0.1
+      temperature: 0.1,
+      chat_template_kwargs: { enable_thinking: false },
+      response_format: { type: "json_object" }
     });
     try {
       parsed = extractJson(readText(retry));
