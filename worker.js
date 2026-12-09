@@ -131,7 +131,7 @@ export default {
       });
     }
 
-    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+    if ((url.pathname === "/" && request.method === "POST") || url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Use POST for AI requests." }, 405);
       }
