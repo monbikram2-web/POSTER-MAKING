@@ -108,7 +108,7 @@ function makeSystemInstruction(prompt = "", settings = {}) {
     "Never invent dates, times, names, addresses, phone numbers, statistics, organizations or factual claims. Leave unknown information fields empty.",
     "Use concise text: pre 0-2 words, title 1-4 words, upl 0-2 words, big 3-7 words, msg at most 18 Bengali words. Do not repeat the same greeting in multiple fields.",
     "Choose scene 0..8 only as a fallback; choose colors c1/c2/c3 as six-digit hex.",
-    "The image_prompt is for a separate image model. Describe ONE beautiful, realistic, topic-specific editorial photograph/illustration ONLY. Show the actual subject clearly and prominently, composed for the image region of the locked template: template 6 or 7 needs a wide horizontal composition; template 5 needs a vertical subject composition; templates 3 and 4 need a vertical composition that crops well into a side column; templates 0, 1 and 2 need a composition suited to the selected output canvas. No layout instructions, no split panels, no empty text area, no typography, no letters, no logos, no watermark. The website places this asset inside the locked template image window.",
+    "The image_prompt is for a separate image model. Describe ONE beautiful, realistic, topic-specific editorial photograph/illustration ONLY. Show the actual subject clearly and prominently, composed for the image region of the locked template: templates 6, 7 and 8 need a wide horizontal composition; template 5 needs a vertical subject composition; templates 3 and 4 need a vertical composition that crops well into a side column; templates 0, 1 and 2 need a composition suited to the selected output canvas. No layout instructions, no split panels, no empty text area, no typography, no letters, no logos, no watermark. For template 8, create a lively but uncluttered wide festival/event hero photograph with the main subject clearly visible. The website places this asset inside the locked template image window.",
     "Avoid generic orange gradients, empty color blocks, generic flowers or unrelated scenery. For Durga Puja depict a recognizable Durga idol/pandal and appropriate festive details; for education depict relevant books/classroom; for civic subjects depict the actual relevant civic scene; always follow the actual prompt.",
     "Required keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt."
   ].join(" ");
@@ -201,7 +201,7 @@ export default {
           template: Number.isInteger(Number(body?.template)) ? Number(body.template) : 4,
           ...(body?.templateSettings && typeof body.templateSettings === "object" ? body.templateSettings : {})
         };
-        settings.template = Math.min(7, Math.max(0, settings.template));
+        settings.template = Math.min(8, Math.max(0, settings.template));
         const { design, imagePrompt } = await makeDesign(env, prompt, settings);
         let imageBase64 = null;
         if (body?.image_required !== false) imageBase64 = await makeImage(env, imagePrompt);
