@@ -67,7 +67,7 @@ small{color:var(--mut)}
 <div><label for="c3">বড় লাইনের রং</label><input type="color" id="c3" value="#b3101f"></div>
 </div>
 <div class="row"><div><label for="panelColor">লেখার পাশের একরঙা অংশ</label><input type="color" id="panelColor" value="#fff8e9"></div><div><label for="panelWidth">লেখার অংশের প্রস্থ</label><input type="range" id="panelWidth" min="38" max="62" value="49"><small>৩৮% থেকে ৬২%</small></div></div>
-<div class="row"><div><label for="footerColor">নিচের ফুটারের রং</label><input type="color" id="footerColor" value="#7f1d1d"></div><div><label for="footerHeight">ফুটারের উচ্চতা</label><input type="range" id="footerHeight" min="8" max="22" value="12"><small>৮% থেকে ২২%</small></div></div>
+<div class="row"><div><label for="footerColor">নিচের ফুটারের রং</label><input type="color" id="footerColor" value="#7f1d1d"></div><div><label for="footerHeight">ফুটারের উচ্চতা</label><input type="range" id="footerHeight" min="8" max="22" value="12"><small>৮% থেকে ২২%</small></div></div><small>নোট: লেখার পাশের অংশের প্রস্থ মূলত ব্ল্যাঙ্ক ও দুই-ভাগ টেমপ্লেটে কাজ করে। ফুটারের উচ্চতা ৫–৮ নম্বর উন্নত টেমপ্লেটেও প্রযোজ্য।</small>
 <label for="bgp">পটভূমি কেমন হবে? (নিজের নির্দেশনা)</label><input type="text" id="bgp" placeholder="যেমন: দুর্গামূর্তি, ঢাক, শঙ্খ ও আলোর সাজ; লেখার জন্য মাঝখানে ফাঁকা জায়গা রাখো">
 <small>ফাঁকা রাখলে পোস্টারের বিষয় বুঝে এআই নিজে পটভূমি বানাবে।</small>
 <label for="sl">লেখার আকার</label><input type="range" id="sl" min="70" max="115" value="100">
@@ -239,7 +239,7 @@ if(template!==0){
     lay(c,W,H);return;
   }
   if(template===5||template===6||template===7||template===8){
-    var eventMode=template===8,foot=H*(template===7?0.15:eventMode?0.13:0.10),body=H-foot;
+    var eventMode=template===8,foot=H*(Math.max(8,Math.min(22,parseInt($('footerHeight').value,10)||12))/100),body=H-foot;
     var panelColor=$('panelColor').value||'#fff8e9',footerColor=$('footerColor').value||'#7f1d1d';
     var imageRect,textRect;
     if(template===5){imageRect={x:0,y:0,w:W*.46,h:body};textRect={x:W*.51,y:body*.045,w:W*.44,h:body*.91}}
