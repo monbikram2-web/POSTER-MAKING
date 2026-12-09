@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>পোস্টার বানাও</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8a0f1a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--tx:#241a12;--mut:#6b5d50;--ac:#b4530a;--acx:#fff;--bd:#e4d8c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14100c;--card:#201a14;--tx:#f4ebde;--mut:#b5a794;--ac:#f0a64a;--acx:#1b1208;--bd:#3a3026}}
+:root[data-theme="dark"]{--bg:#14100c;--card:#201a14;--tx:#f4ebde;--mut:#b5a794;--ac:#f0a64a;--acx:#1b1208;--bd:#3a3026}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;font-size:17px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:6px 0 2px}p.s{margin:0 0 14px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:10px 0 4px}label:first-child{margin-top:0}
+input[type=text],textarea,select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+input[type=color]{width:100%;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+input[type=range]{width:100%}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+button{font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:var(--acx);cursor:pointer}
+button.o{background:transparent;color:var(--ac)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#st{margin-top:8px;color:var(--mut);min-height:1.4em}
+.cvw{text-align:center}canvas{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--bd)}
+img#out{display:none;max-width:100%;border-radius:10px;margin-top:8px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>🎨 পোস্টার বানাও</h1>
+<p class="s">নিচের ঘরগুলোতে লিখে নিজের পোস্টার সাজান।</p>
+<div class="box">
+<label for="tp">১. কী নিয়ে পোস্টার?</label>
+<input type="text" id="tp" placeholder="যেমন: ছট পূজার শুভেচ্ছা, বা বন্ধুর জন্মদিন">
+<div class="btns"><button id="gen">✨ এআই দিয়ে পোস্টার বানাও</button><button class="o" id="bp">✅ বাংলা বানান যাচাই</button></div>
+<div id="st"></div>
+<small>এআই বোতাম প্রথমবার চাপলে অনুমতি চাইবে। আলাদা টাকা বা API কী লাগে না। তারিখ ও তথ্য নিজে মিলিয়ে নেবেন।</small>
+</div>
+<div class="box">
+<b>২. নিজে বদলান</b><br><small>কোনো ঘর ফাঁকা রাখলে পোস্টারে সেই অংশ থাকবে না।</small>
+<div id="fs"></div>
+<label for="ph">ছবি যোগ করুন (ইচ্ছে হলে)</label>
+<input type="file" id="ph" accept="image/*">
+<div class="row">
+<div><label for="sc">পিছনের ছবি</label><select id="sc"></select></div>
+<div><label for="lay">লেখার জায়গা</label><select id="lay"><option value="0">ডানদিকে</option><option value="1">মাঝখানে</option></select></div>
+<div><label for="size">আকার</label><select id="size"><option value="0">বর্গাকার</option><option value="1">পোর্ট্রেট</option><option value="2">স্টোরি</option></select></div>
+</div>
+<div class="row">
+<div><label for="c1">বার্তা-বাক্সের রং</label><input type="color" id="c1" value="#8a0f1a"></div>
+<div><label for="c2">শিরোনামের রং</label><input type="color" id="c2" value="#ffe14d"></div>
+<div><label for="c3">বড় লাইনের রং</label><input type="color" id="c3" value="#b3101f"></div>
+</div>
+<label for="sl">লেখার আকার</label><input type="range" id="sl" min="70" max="115" value="100">
+</div>
+<div class="box">
+<div class="cvw"><canvas id="cv" width="1080" height="1080"></canvas></div>
+<div class="btns"><button id="dl">⬇️ ছবি হিসেবে সংরক্ষণ</button></div>
+<small id="hint"></small>
+<img id="out" alt="পোস্টার">
+</div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var FF='"Hind Siliguri","Noto Sans Bengali",sans-serif',G='#f6c945',cv=$('cv'),photo=null;
+var SZ=[[1080,1080],[1080,1350],[1080,1920]];
+var SC=['সূর্য ও নদী','প্রদীপ ও আলো','কাশফুল (শারদীয়া)','ঈদের চাঁদ','বড়দিন','জাতীয় পতাকা','জন্মদিন','পদ্ম (বিদ্যা)','ফুল (সাধারণ)'];
+var FL=[['pre','শুরুর শব্দ (যেমন: পবিত্র)','পবিত্র'],['title','মূল শিরোনাম','ছট পূজা'],['upl','যোগসূত্র (যেমন: উপলক্ষে)','উপলক্ষে'],['big','বড় অভিনন্দন লাইন','সকলকে জানাই শুভেচ্ছা ও অভিনন্দন'],['msg','শুভেচ্ছা বার্তা','সূর্যদেবের কৃপায় সকলের জীবনে সুখ, শান্তি, সুস্বাস্থ্য ও সমৃদ্ধি আসুক।'],['il','তথ্য-বাক্সের শিরোনাম (যেমন: প্রধান পূজার দিন)',''],['iv','তারিখ বা সময়',''],['ir','তথ্য-বাক্সের ডানদিকের লেখা',''],['name','আপনার নাম','']];
+SC.forEach(function(n,i){var e=document.createElement('option');e.value=i;e.textContent=n;$('sc').appendChild(e)});
+FL.forEach(function(f){var l=document.createElement('label'),e=document.createElement(f[0]==='msg'?'textarea':'input');l.textContent=f[1];l.htmlFor='f_'+f[0];e.id='f_'+f[0];if(e.tagName==='INPUT')e.type='text';e.value=f[2];e.oninput=draw;$('fs').appendChild(l);$('fs').appendChild(e)});
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function wrap(c,tx,mw){var w=tx.split(/\s+/).filter(Boolean),l=[],cur='';w.forEach(function(x){var t=cur?cur+' '+x:x;if(c.measureText(t).width>mw&&cur){l.push(cur);cur=x}else cur=t});if(cur)l.push(cur);return l}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function sky(c,W,H,s){var g=c.createLinearGradient(0,0,0,H);s.forEach(function(a){g.addColorStop(a[0],a[1])});c.fillStyle=g;c.fillRect(0,0,W,H)}
+function flower(c,x,y,r){for(var i=0;i<12;i++){c.fillStyle=i%2?'#ff9f1c':'#ffb703';c.beginPath();c.arc(x+Math.cos(i*.5236)*r*.6,y+Math.sin(i*.5236)*r*.6,r*.42,0,7);c.fill()}c.fillStyle='#e85d04';c.beginPath();c.arc(x,y,r*.3,0,7);c.fill()}
+function diya(c,x,y,s){var g=c.createRadialGradient(x,y-s,0,x,y-s,s*3);g.addColorStop(0,'rgba(255,220,120,.6)');g.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y-s,s*3,0,7);c.fill();c.fillStyle='#b45309';c.beginPath();c.ellipse(x,y,s,s*.45,0,0,Math.PI);c.fill();c.fillStyle='#d97706';c.beginPath();c.ellipse(x,y,s,s*.25,0,0,7);c.fill();c.fillStyle='#ffd34d';c.beginPath();c.moveTo(x,y-s*1.2);c.quadraticCurveTo(x+s*.5,y-s*.5,x,y-s*.2);c.quadraticCurveTo(x-s*.5,y-s*.5,x,y-s*1.2);c.fill()}
+function scene(c,W,H,k){var r=rng(11),i,x,y;
+if(k===0){var hy=H*.5;sky(c,W,H,[[0,'#ff9f68'],[.3,'#ffd9a0'],[.5,'#fff0d2'],[.5,'#f5b985'],[1,'#d97a3c']]);var g=c.createRadialGradient(W*.2,hy-40,0,W*.2,hy-40,330);g.addColorStop(0,'rgba(255,255,230,.95)');g.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#fffbe0';c.beginPath();c.arc(W*.2,hy-40,70,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=3;for(i=0;i<20;i++){var a=Math.PI+i*Math.PI/19;c.beginPath();c.moveTo(W*.2+Math.cos(a)*90,hy-40+Math.sin(a)*90);c.lineTo(W*.2+Math.cos(a)*230,hy-40+Math.sin(a)*230);c.stroke()}c.strokeStyle='rgba(255,240,200,.5)';c.lineWidth=2;for(i=0;i<40;i++){y=hy+10+r()*(H*.5);x=r()*W*.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+40+r()*80,y);c.stroke()}for(i=0;i<4;i++)diya(c,W*.1+i*70,H*.78+i*40,22+i*4);for(i=0;i<5;i++)flower(c,W-30-i*50,30+i*14,28)}
+if(k===1){sky(c,W,H,[[0,'#220a40'],[1,'#8a1f5e']]);for(i=0;i<30;i++){x=r()*W;y=r()*H;var q=20+r()*60,g2=c.createRadialGradient(x,y,0,x,y,q);g2.addColorStop(0,'rgba(255,200,100,.3)');g2.addColorStop(1,'rgba(255,200,100,0)');c.fillStyle=g2;c.beginPath();c.arc(x,y,q,0,7);c.fill()}for(i=0;i<9;i++)diya(c,70+i*(W-140)/8,H-50-(i%2)*30,26)}
+if(k===2){sky(c,W,H,[[0,'#8cc9ff'],[1,'#f1f9ff']]);c.fillStyle='rgba(255,255,255,.75)';for(i=0;i<7;i++){x=r()*W;y=r()*H*.4;c.beginPath();c.ellipse(x,y,90+r()*80,25+r()*15,0,0,7);c.fill()}for(i=0;i<46;i++){x=r()*W;var h=H*(.14+r()*.2),b=(r()-.5)*70;c.strokeStyle='#bcc9b8';c.lineWidth=3;c.beginPath();c.moveTo(x,H);c.quadraticCurveTo(x,H-h*.6,x+b,H-h);c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;for(var j=0;j<16;j++){var a2=-1.9+j*.16;c.beginPath();c.moveTo(x+b,H-h);c.lineTo(x+b+Math.cos(a2)*(50+r()*30),H-h+Math.sin(a2)*(50+r()*30)+40);c.stroke()}}}
+if(k===3){sky(c,W,H,[[0,'#0b3d2e'],[1,'#021a14']]);c.fillStyle='#fff';for(i=0;i<60;i++){c.globalAlpha=.3+r()*.6;c.beginPath();c.arc(r()*W,r()*H,1+r()*2.5,0,7);c.fill()}c.globalAlpha=1;var cx=W*.2,cy=H*.2,R=130;c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();c.fillStyle='#ffe9a8';c.beginPath();c.rect(cx-2*R,cy-2*R,4*R,4*R);c.arc(cx+R*.45,cy-R*.1,R*.82,0,7);c.fill('evenodd');c.restore();for(i=0;i<5;i++){x=W*.08+i*W*.2;y=70+(i%2)*50;c.strokeStyle=G;c.lineWidth=2;c.beginPath();c.moveTo(x,0);c.lineTo(x,y);c.stroke();var g3=c.createRadialGradient(x,y+30,0,x,y+30,60);g3.addColorStop(0,'rgba(255,220,120,.5)');g3.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=g3;c.fillRect(x-60,y-30,120,120);rr(c,x-16,y,32,56,8);c.fillStyle='#f59e0b';c.fill()}}
+if(k===4){sky(c,W,H,[[0,'#1e3a8a'],[1,'#0f172a']]);c.fillStyle='#fff';for(i=0;i<100;i++){c.globalAlpha=.4+r()*.5;c.beginPath();c.arc(r()*W,r()*H,2+r()*4,0,7);c.fill()}c.globalAlpha=1;c.beginPath();c.ellipse(W/2,H+40,W*.7,120,0,0,7);c.fill();for(i=0;i<3;i++){c.fillStyle=i%2?'#15803d':'#166534';c.beginPath();c.moveTo(W*.18,H*.5+i*70-60);c.lineTo(W*.18+110+i*40,H*.5+i*70+60);c.lineTo(W*.18-110-i*40,H*.5+i*70+60);c.fill()}c.fillStyle='#ffd166';c.beginPath();c.arc(W*.18,H*.5-62,16,0,7);c.fill()}
+if(k===5){sky(c,W,H,[[0,'#fff7e6'],[1,'#e3f4e5']]);var bh=H*.04,cl=['#ff9933','#ffffff','#138808'];for(i=0;i<3;i++){c.fillStyle=cl[i];c.beginPath();c.moveTo(0,i*bh);c.bezierCurveTo(W*.3,i*bh-40,W*.6,i*bh+60,W,i*bh);c.lineTo(W,(i+1)*bh);c.bezierCurveTo(W*.6,(i+1)*bh+60,W*.3,(i+1)*bh-40,0,(i+1)*bh);c.fill()}c.strokeStyle='#1d3a8a';c.lineWidth=2;c.beginPath();c.arc(W*.45,bh*1.5+8,bh*.5,0,7);c.stroke();for(i=0;i<12;i++){c.beginPath();c.moveTo(W*.45,bh*1.5+8);c.lineTo(W*.45+Math.cos(i*.5236)*bh*.5,bh*1.5+8+Math.sin(i*.5236)*bh*.5);c.stroke()}}
+if(k===6){sky(c,W,H,[[0,'#ff8fc7'],[1,'#ffd36b']]);var bc=['#ef4444','#3b82f6','#22c55e','#a855f7','#f59e0b','#06b6d4'];for(i=0;i<80;i++){c.save();c.translate(r()*W,r()*H);c.rotate(r()*6);c.fillStyle=bc[i%6];c.fillRect(0,0,10,18);c.restore()}for(i=0;i<7;i++){x=60+i*55;y=H*.55+(i%3)*50;c.strokeStyle='rgba(60,40,20,.5)';c.lineWidth=2;c.beginPath();c.moveTo(x,y+62);c.quadraticCurveTo(x+20,y+150,x-10,y+230);c.stroke();c.fillStyle=bc[i%6];c.beginPath();c.ellipse(x,y,48,60,0,0,7);c.fill()}}
+if(k===7){sky(c,W,H,[[0,'#fff3b0'],[.7,'#ffd36b'],[.7,'#7dd3fc'],[1,'#0ea5e9']]);for(i=0;i<5;i++){c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.ellipse(W*.2,H*.9,80+i*60,14+i*6,0,0,7);c.stroke()}for(var p=-3;p<=3;p++){c.save();c.translate(W*.2,H*.88);c.rotate(p*.3);c.fillStyle=p%2?'#f9a8d4':'#f472b6';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.ellipse(0,-90,38,95,0,0,7);c.fill();c.stroke();c.restore()}}
+if(k===8){sky(c,W,H,[[0,'#8a0f1a'],[1,'#3b0610']]);c.save();c.translate(W/2,H/2);c.strokeStyle=G;c.globalAlpha=.15;c.lineWidth=3;for(var m=0;m<3;m++){var R2=260+m*150,n=16+m*8;for(i=0;i<n;i++){c.rotate(Math.PI*2/n);c.beginPath();c.ellipse(R2,0,R2*.28,R2*.1,0,0,7);c.stroke()}}c.restore();for(i=0;i<6;i++){flower(c,W-30-i*52,30+i*10,30);flower(c,30+i*52,H-30-i*10,30)}}
+}
+function lf(c,x,y,s,d){c.save();c.translate(x,y);c.scale(d,1);c.fillStyle=G;[-.5,0,.5].forEach(function(a){c.save();c.rotate(a-.3);c.beginPath();c.moveTo(0,s*.5);c.quadraticCurveTo(s*.45,0,0,-s*.7);c.quadraticCurveTo(-s*.45,0,0,s*.5);c.fill();c.restore()});c.restore()}
+function B(c,x,y,w,h,col,lv){c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=16;c.shadowOffsetY=6;rr(c,x,y,w,h,h*.32);c.fillStyle=col;c.fill();c.restore();var g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.2)');rr(c,x,y,w,h,h*.32);c.fillStyle=g;c.fill();c.strokeStyle=G;c.lineWidth=6;rr(c,x,y,w,h,h*.32);c.stroke();c.lineWidth=2;c.globalAlpha=.8;rr(c,x+11,y+11,w-22,h-22,h*.26);c.stroke();c.globalAlpha=1;if(lv){lf(c,x+h*.3,y+h*.5,h*.38,1);lf(c,x+w-h*.3,y+h*.5,h*.38,-1)}}
+function P(c,x,y,w,h){c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=10;rr(c,x,y,w,h,h*.5);c.fillStyle='#fff4d6';c.fill();c.restore();c.strokeStyle=G;c.lineWidth=4;rr(c,x,y,w,h,h*.5);c.stroke()}
+function T(c,t,cx,cy,w,h,mf,wt,ml,fill,st){var fs,l=[];for(fs=mf;fs>=16;fs-=2){c.font=wt+' '+fs+'px '+FF;l=wrap(c,t,w);if(l.length<=ml&&l.length*fs*1.32<=h)break}var lh=fs*1.32,y0=cy-(l.length-1)*lh/2;c.textAlign='center';c.textBaseline='middle';l.forEach(function(s,i){if(st){c.lineJoin='round';c.lineWidth=fs*.14;c.strokeStyle=st;c.strokeText(s,cx,y0+i*lh)}c.fillStyle=fill;c.fillText(s,cx,y0+i*lh)})}
+function v(k){return $('f_'+k).value.trim()}
+function draw(){
+var z=SZ[+$('size').value],W=z[0],H=z[1];cv.width=W;cv.height=H;var c=cv.getContext('2d');
+scene(c,W,H,+$('sc').value);
+var mid=$('lay').value==='1',x0=mid?70:W*.38,x1=W-(mid?70:48),w=x1-x0,cx=(x0+x1)/2,S=$('sl').value/100,col=$('c1').value,tc=$('c2').value,hc=$('c3').value,top=70,R,cy;
+if(photo){if(mid){R=120;cy=top+R}else{R=Math.min(190,x0/2-20);cy=H*.55}var px=mid?W/2:x0/2;c.save();c.beginPath();c.arc(px,cy,R,0,7);c.clip();var k=Math.max(2*R/photo.width,2*R/photo.height);c.drawImage(photo,px-photo.width*k/2,cy-photo.height*k/2,photo.width*k,photo.height*k);c.restore();c.lineWidth=10;c.strokeStyle=G;c.beginPath();c.arc(px,cy,R,0,7);c.stroke();if(mid)top=cy+R+25}
+var bl=[],sum=0;
+if(v('pre'))bl.push(['pre',.07]);if(v('title'))bl.push(['title',.2]);if(v('upl'))bl.push(['upl',.065]);if(v('big'))bl.push(['big',.17]);if(v('msg'))bl.push(['msg',.19]);if(v('il')||v('iv')||v('ir'))bl.push(['info',.14]);if(v('name')){bl.push(['nl',.05]);bl.push(['name',.1])}
+bl.forEach(function(b){sum+=b[1]});
+var av=H-top-70,gp=H*.012,u=Math.min((av-gp*(bl.length-1))/(sum||1),H*.95),tot=sum*u+gp*(bl.length-1),y=top+Math.max(0,(av-tot)/2);
+bl.forEach(function(b){var h=b[1]*u,k=b[0],m=y+h/2;
+if(k==='pre')T(c,v('pre'),cx,m,w*.6,h,h*.85*S,'700',1,'#fff',col);
+if(k==='title'){B(c,x0,y,w,h,col,0);T(c,v('title'),cx,m,w-70,h-34,h*.72*S,'700',2,tc,null)}
+if(k==='upl'){P(c,cx-w*.25,y,w*.5,h);T(c,v('upl'),cx,m,w*.42,h-10,h*.62*S,'700',1,col,null)}
+if(k==='big')T(c,v('big'),cx,m,w,h,h*.55*S,'700',2,hc,'#fff');
+if(k==='msg'){B(c,x0,y,w,h,col,1);T(c,v('msg'),cx,m,w-h*1.4,h-38,h*.32*S,'500',4,'#fff',null)}
+if(k==='info'){rr(c,x0,y,w,h,h*.2);c.fillStyle='#fff8e6';c.fill();c.strokeStyle='#1b7a3a';c.lineWidth=5;c.stroke();var il=v('il'),iv=v('iv'),ir=v('ir'),L=il||iv,lw=(ir&&L)?w*.6:w;
+if(L){T(c,il,x0+lw/2,y+h*.25,lw-30,h*.3,h*.2*S,'700',1,'#1d3a8a',null);T(c,iv,x0+lw/2,y+h*.66,lw-30,h*.55,h*.34*S,'700',2,col,null)}
+if(ir&&L){c.strokeStyle='#555';c.lineWidth=2;c.beginPath();c.moveTo(x0+lw,y+h*.15);c.lineTo(x0+lw,y+h*.85);c.stroke()}
+if(ir)T(c,ir,(ir&&L)?x0+lw+(w-lw)/2:cx,y+h/2,((ir&&L)?w-lw:w)-30,h-24,h*.3*S,'700',2,'#1d3a8a',null)}
+if(k==='nl'){P(c,cx-w*.22,y,w*.44,h);T(c,'শুভেচ্ছান্তে',cx,m,w*.4,h-8,h*.62*S,'700',1,col,null)}
+if(k==='name'){B(c,x0,y,w,h,col,1);T(c,v('name'),cx,m,w-h*1.4,h-26,h*.62*S,'700',1,tc,null)}
+y+=h+gp})}
+['sc','lay','size','c1','c2','c3','sl'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
+$('ph').onchange=function(){var f=this.files[0];if(!f){photo=null;draw();return}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){photo=im;draw()};im.src=rd.result};rd.readAsDataURL(f)};
+function st(t){$('st').textContent=t}
+function parse(t){return JSON.parse(String(t).match(/\{[\s\S]*\}/)[0])}
+var AI_URL='';if(!AI_URL)document.querySelector('.box').style.display='none';async function useS(){if(!AI_URL)return null;return async function(q){var r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q})});if(!r.ok)throw new Error('ai');var d=await r.json();return{text:d.text}}}
+async function ask(q,busy){var s=await useS();if(!s){st('এআই সহায়তা এখানে চালু নেই। নিজে লিখে নিন।');return null}st(busy);try{var r=await s(q,{cache:false});return parse(r.text)}catch(e){st(e&&e.code==='not_granted'?'অনুমতি দেওয়া হয়নি।':'এখন হলো না, একটু পরে আবার চেষ্টা করুন।');return null}}
+$('gen').onclick=async function(){var tp=$('tp').value.trim();if(!tp){st('আগে বিষয়টা লিখুন।');return}
+var q='তুমি বাংলা পোস্টার ডিজাইনার ও কপিরাইটার। বিষয়: '+tp+'। আজকের তারিখ: '+new Date().toLocaleDateString('en-IN')+'। মান্য চলিত বাংলায় (বানান ও ব্যাকরণ নিখুঁত) JSON পূরণ করো। pre: শিরোনামের আগে ছোট শব্দ (যেমন পবিত্র, শুভ), না লাগলে ফাঁকা। title: মূল শিরোনাম (২ থেকে ৪ শব্দ)। upl: যোগসূত্র, যেমন উপলক্ষে। big: বড় অভিনন্দন লাইন (৪ থেকে ৬ শব্দ)। msg: ১-২ বাক্যের উষ্ণ বার্তা (সর্বোচ্চ ২৫ শব্দ)। il, iv, ir: তারিখ বা সময়ের তথ্য; নিশ্চিত না জানলে ফাঁকা রাখবে, অনুমান করে লিখবে না। scene: সংখ্যা বসাও (0 সূর্য ও নদী, 1 প্রদীপ ও আলো, 2 কাশফুল শারদীয়া, 3 ঈদের চাঁদ, 4 বড়দিন, 5 জাতীয় পতাকা, 6 জন্মদিন, 7 পদ্ম বিদ্যা, 8 ফুল সাধারণ)। শুধু JSON দাও: {"pre":"","title":"","upl":"","big":"","msg":"","il":"","iv":"","ir":"","scene":0}';
+var j=await ask(q,'পোস্টার সাজানো হচ্ছে...');if(!j)return;['pre','title','upl','big','msg','il','iv','ir'].forEach(function(k){$('f_'+k).value=j[k]||''});if(j.scene>=0&&j.scene<SC.length)$('sc').value=j.scene;draw();st('হয়েছে। তারিখ মিলিয়ে নিন, বাকি যা ইচ্ছে বদলান।')};
+$('bp').onclick=async function(){var ks=['pre','title','upl','big','msg','il','iv','ir','name'],o={};ks.forEach(function(k){o[k]=v(k)});
+var q='তুমি বাংলা ভাষার দক্ষ সম্পাদক। নিচের JSON-এর প্রতিটি মান শুদ্ধ মান্য বাংলায় (বানান, ব্যাকরণ, যতিচিহ্ন) ঠিক করো। অর্থ, সংখ্যা, তারিখ ও নাম বদলাবে না। একই কী-সহ শুধু JSON ফেরত দাও, সঙ্গে "notes" কী-তে সংক্ষেপে বাংলায় কী বদলালে (কিছু না বদলালে: সব ঠিক আছে)।\n'+JSON.stringify(o);
+var j=await ask(q,'যাচাই হচ্ছে...');if(!j)return;ks.forEach(function(k){if(typeof j[k]==='string')$('f_'+k).value=j[k]});draw();st(j.notes||'যাচাই শেষ।')};
+$('dl').onclick=function(){cv.toBlob(function(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='poster.png';document.body.appendChild(a);a.click();a.remove();var img=$('out');img.src=u;img.style.display='block';$('hint').textContent='সংরক্ষণ না হলে নিচের ছবিতে চেপে ধরে "ছবি সংরক্ষণ" বেছে নিন।'},'image/png')};
+draw();
+if(document.fonts){Promise.all([document.fonts.load('700 60px "Hind Siliguri"','অআক'),document.fonts.load('500 40px "Hind Siliguri"','অআক')]).then(draw).catch(function(){})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
