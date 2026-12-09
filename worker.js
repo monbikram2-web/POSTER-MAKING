@@ -201,7 +201,7 @@ export default {
           template: Number.isInteger(Number(body?.template)) ? Number(body.template) : 4,
           ...(body?.templateSettings && typeof body.templateSettings === "object" ? body.templateSettings : {})
         };
-        settings.template = Math.min(8, Math.max(0, settings.template));
+        settings.template = Math.min(48, Math.max(0, settings.template));
         const { design, imagePrompt } = await makeDesign(env, prompt, settings);
         let imageBase64 = null;
         if (body?.image_required !== false) imageBase64 = await makeImage(env, imagePrompt);
