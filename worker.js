@@ -55,20 +55,20 @@ function cleanString(value, max = 220) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function cleanDesign(value) {
+function cleanDesign(value, blankMode = false) {
   const d = value && typeof value === "object" ? value : {};
   const color = (v, fallback) => /^#[0-9a-f]{6}$/i.test(v || "") ? v : fallback;
   const n = Number(d.scene), layout = Number(d.layout), size = Number(d.size);
   return {
-    pre: cleanString(d.pre, 50),
-    title: cleanString(d.title, 80),
-    upl: cleanString(d.upl, 50),
-    big: cleanString(d.big, 120),
-    msg: cleanString(d.msg, 220),
-    il: cleanString(d.il, 50),
-    iv: cleanString(d.iv, 50),
-    ir: cleanString(d.ir, 50),
-    name: cleanString(d.name, 60),
+    pre: blankMode ? "" : cleanString(d.pre, 50),
+    title: blankMode ? "" : cleanString(d.title, 80),
+    upl: blankMode ? "" : cleanString(d.upl, 50),
+    big: blankMode ? "" : cleanString(d.big, 120),
+    msg: blankMode ? "" : cleanString(d.msg, 220),
+    il: blankMode ? "" : cleanString(d.il, 50),
+    iv: blankMode ? "" : cleanString(d.iv, 50),
+    ir: blankMode ? "" : cleanString(d.ir, 50),
+    name: blankMode ? "" : cleanString(d.name, 60),
     scene: Number.isInteger(n) && n >= 0 && n <= 8 ? n : 0,
     layout: layout === 1 ? 1 : 0,
     c1: color(d.c1, "#9f1239"),
@@ -142,7 +142,7 @@ async function makeDesign(env, prompt, settings = {}) {
     });
     parsed = extractJson(readText(retry));
   }
-  const design = cleanDesign(parsed);
+  const design = cleanDesign(parsed, prompt.includes("BLANK_POSTER_LAYOUT_V1") || Number(settings.template) === 4);
   const imagePrompt = cleanString(parsed.image_prompt, 1800);
   if (!prompt.includes("BLANK_POSTER_LAYOUT_V1") && !design.title && !design.big) throw new Error("Text model returned an empty poster design.");
   if (!imagePrompt) throw new Error("Text model did not provide a subject-specific image prompt.");
