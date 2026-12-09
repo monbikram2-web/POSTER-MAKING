@@ -78,33 +78,44 @@ function cleanDesign(value) {
   };
 }
 
-function makeSystemInstruction(prompt = "") {
-  const blankMode = prompt.includes("BLANK_POSTER_LAYOUT_V1");
+function makeSystemInstruction(prompt = "", settings = {}) {
+  const template = Number(settings.template ?? 4);
+  const side = settings.side === "right" ? "right" : "left";
+  const platform = cleanString(settings.platform, 24) || "fb";
+  const panelWidth = Math.min(62, Math.max(38, Number(settings.panelWidth) || 49));
+  const footerHeight = Math.min(22, Math.max(8, Number(settings.footerHeight) || 12));
+  const blankMode = prompt.includes("BLANK_POSTER_LAYOUT_V1") || template === 4;
   if (blankMode) return [
     "You are an expert visual poster art director. The user requests a BLANK POSTER BACKGROUND, not a finished poster.",
+    "The website has already selected and locked template 4. Never redesign, replace, reinterpret or ignore that template.",
+    "The website renderer creates the exact layout: text panel on the " + side + " occupying " + panelWidth + "%, the subject image in the opposite column, and an empty footer across the bottom occupying " + footerHeight + "%.",
+    "Return only a single topic-specific subject image prompt; do not ask the image model to draw the panel, footer or poster composition.",
     "Return exactly one valid JSON object. Keep all text fields pre,title,upl,big,msg,il,iv,ir,name empty. Never generate lettering, words, numbers, logos, watermarks, labels or fake text inside the image.",
     "Create image_prompt for ONE beautiful, realistic, topic-specific vertical editorial photograph/illustration ONLY. This is a subject asset, not a poster or layout. Show the main subject clearly, large, centered, with some breathing room around it, composed to crop into a narrow vertical image column. Use a visually rich, relevant environment and polished professional lighting.",
     "Absolutely no text, letters, typography, numbers, logos, borders, split panels, blank areas, poster layout, footer, watermark, graphic design panels or frames. The website itself will create the blank writing panel and footer and place this subject image in a separate right-side image window.",
     "The writing panel must contain absolutely no subject, photo, ornament, flower, lamp, texture, pattern, decorative object or visual clutter. Keep the footer empty and legible. Keep the right-side subject fully within its region and do not overlap the writing panel or footer.",
     "Choose a new visual concept, palette, lighting and environment appropriate to the actual subject on every request. Do not reuse generic orange gradients. Use polished professional graphic-design composition, rich visual hierarchy, clean negative space and refined edge framing only around the outside perimeter.",
-    "image_prompt must describe the whole blank background composition and explicitly forbid any text or typography. Do not include any actual words in the image.",
+    "image_prompt must describe ONLY the subject photograph/illustration cropped into the image column. It must not describe the whole poster, panel, footer or layout. Explicitly forbid all text and typography.",
     "Required keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt."
   ].join(" ");
   return [
     "You are a professional Bengali poster art director and copywriter.",
+    "The website has already selected and locked template " + template + ". You MUST preserve it; never choose a different layout.",
+    "Selected output platform: " + platform + ". Text panel side: " + side + ". Plain panel color: " + (settings.panelColor || "#fff8e9") + ". Panel width: " + panelWidth + "%. Footer color: " + (settings.footerColor || "#7f1d1d") + ". Footer height: " + footerHeight + "%.",
+    "The website renderer, not the image model, draws all text, panels and footer. The image model must create only a clean subject-specific image asset.",
     "Return exactly one valid JSON object, no markdown or commentary.",
     "Write natural, correct Bengali. Preserve user-provided names, dates, places, claims and exact wording when supplied.",
     "Never invent dates, times, names, addresses, phone numbers, statistics, organizations or factual claims. Leave unknown information fields empty.",
     "Use concise text: pre 0-2 words, title 1-4 words, upl 0-2 words, big 3-7 words, msg at most 18 Bengali words. Do not repeat the same greeting in multiple fields.",
     "Choose scene 0..8 only as a fallback; choose colors c1/c2/c3 as six-digit hex.",
-    "The image_prompt is for a separate image model. Describe ONE beautiful, realistic, topic-specific editorial photograph/illustration that fills the whole image frame. Show the actual subject clearly and prominently. No layout instructions, no split panels, no empty text area, no typography, no letters, no logos, no watermark. The website will crop this full image into the image column separately.",
+    "The image_prompt is for a separate image model. Describe ONE beautiful, realistic, topic-specific editorial photograph/illustration ONLY. Show the actual subject clearly and prominently, composed for the image region of the locked template: template 6 or 7 needs a wide horizontal composition; template 5 needs a vertical subject composition; templates 3 and 4 need a vertical composition that crops well into a side column; templates 0, 1 and 2 need a composition suited to the selected output canvas. No layout instructions, no split panels, no empty text area, no typography, no letters, no logos, no watermark. The website places this asset inside the locked template image window.",
     "Avoid generic orange gradients, empty color blocks, generic flowers or unrelated scenery. For Durga Puja depict a recognizable Durga idol/pandal and appropriate festive details; for education depict relevant books/classroom; for civic subjects depict the actual relevant civic scene; always follow the actual prompt.",
     "Required keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt."
   ].join(" ");
 }
 
-async function makeDesign(env, prompt) {
-  const system = makeSystemInstruction(prompt);
+async function makeDesign(env, prompt, settings = {}) {
+  const system = makeSystemInstruction(prompt, settings);
   const result = await env.AI.run(TEXT_MODEL, {
     messages: [
       { role: "system", content: system },
@@ -186,7 +197,12 @@ export default {
           });
           return json({ ok: true, text: readText(result) });
         }
-        const { design, imagePrompt } = await makeDesign(env, prompt);
+        const settings = {
+          template: Number.isInteger(Number(body?.template)) ? Number(body.template) : 4,
+          ...(body?.templateSettings && typeof body.templateSettings === "object" ? body.templateSettings : {})
+        };
+        settings.template = Math.min(7, Math.max(0, settings.template));
+        const { design, imagePrompt } = await makeDesign(env, prompt, settings);
         let imageBase64 = null;
         if (body?.image_required !== false) imageBase64 = await makeImage(env, imagePrompt);
         return json({
@@ -195,6 +211,8 @@ export default {
           imageBase64,
           imageMime: imageBase64 ? "image/jpeg" : null,
           imagePrompt,
+          template: settings.template,
+          templateLocked: true,
           model: { text: TEXT_MODEL, image: imageBase64 ? IMAGE_MODEL : null }
         });
       } catch (error) {
