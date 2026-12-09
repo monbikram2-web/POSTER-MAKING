@@ -84,6 +84,11 @@ function makeSystemInstruction(prompt = "", settings = {}) {
   const platform = cleanString(settings.platform, 24) || "fb";
   const panelWidth = Math.min(62, Math.max(38, Number(settings.panelWidth) || 49));
   const footerHeight = Math.min(22, Math.max(8, Number(settings.footerHeight) || 12));
+  const presetName = cleanString(settings.presetName, 120) || "সাধারণ পোস্টার";
+  const presetCategory = cleanString(settings.presetCategory, 40) || "সাধারণ";
+  const heroHeight = Math.min(70, Math.max(20, Number(settings.heroHeight) || 43));
+  const cardWidth = Math.min(98, Math.max(55, Number(settings.cardWidth) || 88));
+  const visualBrief = "Exact selected visual preset: " + presetName + ". Preset category: " + presetCategory + ". The background art direction MUST visually harmonize with this exact preset rather than using a generic background. Hero image window height: " + heroHeight + "%; text card width: " + cardWidth + "%. Match subject scale, camera angle, perspective, lighting, color palette, atmosphere, decorative motifs and negative space to the selected preset and the user's subject. Keep the subject positioned safely inside the image crop. The generated image is an image asset only, not a complete poster.";
   const blankMode = prompt.includes("BLANK_POSTER_LAYOUT_V1") || template === 4;
   if (blankMode) return [
     "You are an expert visual poster art director. The user requests a BLANK POSTER BACKGROUND, not a finished poster.",
@@ -103,12 +108,13 @@ function makeSystemInstruction(prompt = "", settings = {}) {
     "The website has already selected and locked template " + template + ". You MUST preserve it; never choose a different layout.",
     "Selected output platform: " + platform + ". Text panel side: " + side + ". Plain panel color: " + (settings.panelColor || "#fff8e9") + ". Panel width: " + panelWidth + "%. Hero image height: " + (settings.heroHeight || 43) + "%. Text card width: " + (settings.cardWidth || 88) + "%. Footer color: " + (settings.footerColor || "#7f1d1d") + ". Footer height: " + footerHeight + "%.",
     "The website renderer, not the image model, draws all text, panels and footer. The image model must create only a clean subject-specific image asset.",
+    visualBrief,
     "Return exactly one valid JSON object, no markdown or commentary.",
     "Write natural, correct Bengali. Preserve user-provided names, dates, places, claims and exact wording when supplied.",
     "Never invent dates, times, names, addresses, phone numbers, statistics, organizations or factual claims. Leave unknown information fields empty.",
     "Use concise text: pre 0-2 words, title 1-4 words, upl 0-2 words, big 3-7 words, msg at most 18 Bengali words. Do not repeat the same greeting in multiple fields.",
     "Choose scene 0..8 only as a fallback; choose colors c1/c2/c3 as six-digit hex.",
-    "The image_prompt is for a separate image model. Describe ONE beautiful, realistic, topic-specific editorial photograph/illustration ONLY. Show the actual subject clearly and prominently, composed for the image region of the locked template: templates 6, 7 and 8 need a wide horizontal composition; template 5 needs a vertical subject composition; templates 3 and 4 need a vertical composition that crops well into a side column; templates 0, 1 and 2 need a composition suited to the selected output canvas. No layout instructions, no split panels, no empty text area, no typography, no letters, no logos, no watermark. For template 8, create a lively but uncluttered wide festival/event hero photograph with the main subject clearly visible. The website places this asset inside the locked template image window.",
+    "The image_prompt is for a separate image model. Describe ONE beautiful, realistic, topic-specific editorial photograph/illustration ONLY. Show the actual subject clearly and prominently, composed for the image region of the locked template and exact selected visual preset. Templates 6, 7 and 8 need a wide horizontal composition; template 5 needs a vertical subject composition; templates 3 and 4 need a vertical composition that crops well into a side column; templates 0, 1 and 2 need a composition suited to the selected output canvas. Match the exact preset's visual language, palette, lighting and decorative atmosphere; do not use a generic gradient or repeat a previous background concept. Keep the image crop compatible with the selected hero height and card width. No layout instructions, no split panels, no empty text area, no typography, no letters, no logos, no watermark. For template 8, create a lively but uncluttered wide festival/event hero photograph with the main subject clearly visible. The website places this asset inside the locked template image window.",
     "Avoid generic orange gradients, empty color blocks, generic flowers or unrelated scenery. For Durga Puja depict a recognizable Durga idol/pandal and appropriate festive details; for education depict relevant books/classroom; for civic subjects depict the actual relevant civic scene; always follow the actual prompt.",
     "Required keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt."
   ].join(" ");
