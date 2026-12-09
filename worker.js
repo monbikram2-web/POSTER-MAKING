@@ -141,12 +141,16 @@ function buildArtDirection(presetName, presetCategory, userPrompt, settings) {
     [/ইউটিউব|ফেসবুক|ইনস্টাগ্রাম|ডিজিটাল|থাম্বনেইল|story|banner/, "DIGITAL EDITORIAL ART DIRECTION: high-impact focal subject, strong silhouette readability at phone size, deliberate contrast, dynamic but uncluttered framing, crisp detail and crop-safe composition."],
     [/শিক্ষা|ভর্তি|পরীক্ষা|সেমিনার|প্রশিক্ষণ|education/, "EDUCATION ART DIRECTION: credible learning environment, books/lab/classroom or the actual requested learning subject, clear natural lighting, calm intelligent palette, structured depth and uncluttered visual hierarchy."]
   ];
-  const matched = styles.find(([re]) => re.test(name + " " + category + " " + subject));
+  const matched = styles.find(([re]) => re.test(name + " " + category)) || styles.find(([re]) => re.test(subject));
   const hero = Math.min(70, Math.max(20, Number(settings.heroHeight) || 43));
   const card = Math.min(98, Math.max(55, Number(settings.cardWidth) || 88));
   const panel = Math.min(62, Math.max(38, Number(settings.panelWidth) || 49));
+  const backgroundNote = cleanString(settings.backgroundPrompt, 700);
+  const palette = cleanString(settings.panelColor, 16);
+  const footer = cleanString(settings.footerColor, 16);
   return base.concat(matched ? matched[1] : "CUSTOM ART DIRECTION: derive a distinctive visual language from the exact subject; choose a subject-appropriate palette, location, materials, light and camera angle instead of generic decoration.")
-    .concat(" Selected preset: " + (presetName || "সাধারণ পোস্টার") + ". Category: " + (presetCategory || "সাধারণ") + ". Image window height: " + hero + "%. Text card width: " + card + "%. Side panel width if applicable: " + panel + "%. Make the visual image crop and focal placement work with these dimensions.")
+    .concat(" Selected preset: " + (presetName || "সাধারণ পোস্টার") + ". Category: " + (presetCategory || "সাধারণ") + ". Image window height: " + hero + "%. Text card width: " + card + "%. Side panel width if applicable: " + panel + "%. Panel palette reference: " + palette + ". Footer palette reference: " + footer + ". Make the visual image crop and focal placement work with these dimensions.")
+    .concat(backgroundNote ? " User's additional background art direction (honor when compatible with the selected preset and subject): " + backgroundNote : "")
     .join(" ");
 }
 
