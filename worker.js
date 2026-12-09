@@ -78,7 +78,17 @@ function cleanDesign(value) {
   };
 }
 
-function makeSystemInstruction() {
+function makeSystemInstruction(prompt = "") {
+  const blankMode = prompt.includes("BLANK_POSTER_LAYOUT_V1");
+  if (blankMode) return [
+    "You are an expert visual poster art director. The user requests a BLANK POSTER BACKGROUND, not a finished poster.",
+    "Return exactly one valid JSON object. Keep all text fields pre,title,upl,big,msg,il,iv,ir,name empty. Never generate lettering, words, numbers, logos, watermarks, labels or fake text inside the image.",
+    "Create image_prompt for a complete portrait poster BACKGROUND composition, not a subject-only photo: a large clean, quiet, completely empty, flat or very subtle-gradient writing panel occupying about 55 percent on the LEFT; a large, vivid, realistic, topic-specific visual subject occupying the RIGHT 45 percent; and a distinct, elegant, EMPTY footer strip across the BOTTOM 12 percent reserved for the user's own portrait, organization name and contact/credit details.",
+    "The writing panel must contain absolutely no subject, photo, ornament, flower, lamp, texture, pattern, decorative object or visual clutter. Keep the footer empty and legible. Keep the right-side subject fully within its region and do not overlap the writing panel or footer.",
+    "Choose a new visual concept, palette, lighting and environment appropriate to the actual subject on every request. Do not reuse generic orange gradients. Use polished professional graphic-design composition, rich visual hierarchy, clean negative space and refined edge framing only around the outside perimeter.",
+    "image_prompt must describe the whole blank background composition and explicitly forbid any text or typography. Do not include any actual words in the image.",
+    "Required keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt."
+  ].join(" ");
   return [
     "You are a professional Bengali poster art director and copywriter.",
     "Return exactly one valid JSON object, no markdown or commentary.",
@@ -93,7 +103,7 @@ function makeSystemInstruction() {
 }
 
 async function makeDesign(env, prompt) {
-  const system = makeSystemInstruction();
+  const system = makeSystemInstruction(prompt);
   const result = await env.AI.run(TEXT_MODEL, {
     messages: [
       { role: "system", content: system },
