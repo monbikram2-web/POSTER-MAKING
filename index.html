@@ -5,7 +5,7 @@
 <title>পোস্টার বানাও</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8a0f1a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700;800&family=Baloo+Da+2:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700;800&family=Atma:wght@400;500;600;700&family=Galada&family=Mina:wght@400;700&family=Tiro+Bangla:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Anek+Bangla:wght@400;500;600;700;800&family=Baloo+Da+2:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700;800&family=Atma:wght@400;500;600;700&family=Galada&family=Mina:wght@400;700&family=Tiro+Bangla:ital@0;1&display=swap">
 <style>
 :root{--bg:#fbf7f0;--card:#fff;--tx:#241a12;--mut:#6b5d50;--ac:#b4530a;--acx:#fff;--bd:#e4d8c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14100c;--card:#201a14;--tx:#f4ebde;--mut:#b5a794;--ac:#f0a64a;--acx:#1b1208;--bd:#3a3026}}
@@ -89,9 +89,9 @@ small{color:var(--mut)}
 <div class="btns"><button class="o" id="at">✍️ আলাদা লেখা যোগ করুন</button><button class="o" id="ab">▰ লেখার বাক্স যোগ করুন</button></div>
 <label for="lt">নির্বাচিত স্তরের লেখা</label><input type="text" id="lt">
 <div class="row"><div><label for="lf">ডিজাইনিং ফন্ট</label><select id="lf">
-<option value="Anek Bangla">Anek Bangla — আধুনিক</option><option value="Baloo Da 2">Baloo Da 2 — গোল ও আকর্ষণীয়</option><option value="Noto Serif Bengali">Noto Serif Bengali — মার্জিত</option><option value="Atma">Atma — সৃজনশীল</option><option value="Galada">Galada — শৈল্পিক শিরোনাম</option><option value="Mina">Mina — পরিষ্কার</option><option value="Tiro Bangla">Tiro Bangla — ক্লাসিক</option><option value="Hind Siliguri">Hind Siliguri — সাধারণ</option>
+<option value="Anek Bangla">Anek Bangla — আধুনিক ও জ্যামিতিক</option><option value="Baloo Da 2">Baloo Da 2 — গোল ও উৎসবমুখর</option><option value="Noto Serif Bengali">Noto Serif Bengali — মার্জিত সেরিফ</option><option value="Noto Sans Bengali">Noto Sans Bengali — পরিচ্ছন্ন ও দৃঢ়</option><option value="Atma">Atma — হাতে-লেখা ভাব</option><option value="Galada">Galada — শৈল্পিক ক্যালিগ্রাফি</option><option value="Mina">Mina — সহজপাঠ্য</option><option value="Tiro Bangla">Tiro Bangla — ঐতিহ্যবাহী</option><option value="Hind Siliguri">Hind Siliguri — আধুনিক সরল</option>
 </select></div><div><label for="lweight">লেখার পুরুত্ব</label><select id="lweight"><option value="400">সাধারণ</option><option value="500">মাঝারি</option><option value="600">আধা-মোটা</option><option value="700" selected>মোটা</option><option value="800">অতি মোটা</option></select></div></div>
-<div class="row"><div><label for="lalign">লেখার অবস্থান</label><select id="lalign"><option value="center">মাঝখানে</option><option value="left">বাঁদিকে</option><option value="right">ডানদিকে</option></select></div><div><label for="lstroke">আউটলাইনের রং</label><input type="color" id="lstroke" value="#ffffff"></div></div>
+<div class="row"><div><label for="lstyle">লেখার ডিজাইন</label><select id="lstyle"><option value="auto">ফন্ট অনুযায়ী স্বয়ংক্রিয় নকশা</option><option value="gold">সোনালি গ্রেডিয়েন্ট</option><option value="neon">নিয়ন আলো</option><option value="classic">ক্লাসিক সাদা আউটলাইন</option><option value="shadow">গভীর ছায়া</option><option value="clean">পরিষ্কার সমতল</option><option value="ruby">রুবি লাল</option><option value="royal">রাজকীয় নীল</option><option value="festive">উৎসবের রং</option><option value="elegant">মার্জিত</option></select></div><div><label for="lalign">লেখার অবস্থান</label><select id="lalign"><option value="center">মাঝখানে</option><option value="left">বাঁদিকে</option><option value="right">ডানদিকে</option></select></div><div><label for="lstroke">আউটলাইনের রং</label><input type="color" id="lstroke" value="#ffffff"></div></div>
 <label for="lstrokew">লেখার আউটলাইন</label><input type="range" id="lstrokew" min="0" max="16" value="0">
 <label for="ltc">বাক্সের লেখার রং</label><input type="color" id="ltc" value="#ffffff">
 </div>
@@ -276,7 +276,7 @@ if(ir)T(c,ir,(ir&&L)?x0+lw+(w-lw)/2:cx,y+h/2,((ir&&L)?w-lw:w)-30,h-24,h*.3*S,'70
 if(k==='nl'){P(c,cx-w*.22,y,w*.44,h);T(c,'শুভেচ্ছান্তে',cx,m,w*.4,h-8,h*.62*S,'700',1,col,null)}
 if(k==='name'){B(c,x0,y,w,h,col,1);T(c,v('name'),cx,m,w-h*1.4,h-26,h*.62*S,'700',1,tc,null)}
 y+=h+gp});lay(c,W,H)}
-function updateCustom(){ $('customDims').style.display=$('platform').value==='custom'?'block':'none';draw() } $('platform').onchange=updateCustom;['tpl','sc','lay','side','customW','customH','panelColor','panelWidth','footerColor','footerHeight','c1','c2','c3','sl','lf','lweight','lalign','lstroke','lstrokew'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
+function updateCustom(){ $('customDims').style.display=$('platform').value==='custom'?'block':'none';draw() } $('platform').onchange=updateCustom;['tpl','sc','lay','side','customW','customH','panelColor','panelWidth','footerColor','footerHeight','c1','c2','c3','sl','lf','lweight','lstyle','lalign','lstroke','lstrokew'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
 function st(t){$('st').textContent=t}
 function parse(t){
 var raw=String(t==null?'':t).trim();
@@ -312,30 +312,51 @@ else{rr(c,x,y,w,h,Math.min(w,h)*.18);c.fillStyle=L.c;c.fill();T(c,L.txt,x+w/2,y+
 c.restore()});
 if(GUIDE&&LY[AC]){var L2=LY[AC],w2=L2.w*W/100,h2=L2.h*H/100;c.save();c.setLineDash([14,10]);c.lineWidth=4;c.strokeStyle='#00e5ff';c.strokeRect(L2.cx*W/100-w2/2,L2.cy*H/100-h2/2,w2,h2);c.restore()}}
 function drawTextLayer(c,L,x,y,w,h){
-  var family=L.font||'Anek Bangla',weight=L.weight||'700',align=L.align||'center';
+  var family=L.font||'Anek Bangla',weight=L.weight||'700',align=L.align||'center',style=L.style||'auto';
   var pad=Math.max(8,w*.035),maxW=Math.max(20,w-pad*2),fs=Math.max(12,Math.min(h*.78,Number(L.fontSize)||h*.62)),lines=[];
+  var presets={
+    auto:{a:'#fff0a6',b:'#f6b900',stroke:'#7a2100',sw:Math.max(2,fs*.07),shadow:'rgba(35,12,0,.62)',blur:10,dy:4},
+    gold:{a:'#fff8bd',b:'#e69b00',stroke:'#6c2600',sw:Math.max(2,fs*.08),shadow:'rgba(30,10,0,.7)',blur:12,dy:5},
+    neon:{a:'#ffffff',b:'#66eaff',stroke:'#063b65',sw:Math.max(2,fs*.05),shadow:'#00bfff',blur:20,dy:0},
+    classic:{a:'#ffffff',b:'#fff2d0',stroke:'#8f101b',sw:Math.max(3,fs*.12),shadow:'rgba(0,0,0,.4)',blur:5,dy:2},
+    shadow:{a:'#fffdf5',b:'#d9d0c5',stroke:'#49352c',sw:Math.max(1,fs*.035),shadow:'rgba(0,0,0,.85)',blur:15,dy:6},
+    clean:{a:L.tc||'#ffffff',b:L.tc||'#ffffff',stroke:'transparent',sw:0,shadow:'transparent',blur:0,dy:0},
+    ruby:{a:'#ffeced',b:'#df173d',stroke:'#650018',sw:Math.max(2,fs*.08),shadow:'rgba(75,0,18,.65)',blur:10,dy:4},
+    royal:{a:'#f5ffff',b:'#45a9ff',stroke:'#082d75',sw:Math.max(2,fs*.08),shadow:'rgba(0,20,75,.7)',blur:12,dy:4},
+    festive:{a:'#fff7a0',b:'#ff7a18',stroke:'#a40025',sw:Math.max(2,fs*.1),shadow:'rgba(70,0,0,.65)',blur:12,dy:4},
+    elegant:{a:'#fffdf5',b:'#e7d7b4',stroke:'#57452c',sw:Math.max(1,fs*.035),shadow:'rgba(35,25,10,.5)',blur:7,dy:2}
+  };
+  var p=presets[style]||presets.auto;
   c.save();c.textAlign=align;c.textBaseline='middle';
   for(;fs>=10;fs-=1){c.font=weight+' '+fs+'px "'+family+'",sans-serif';lines=wrap(c,L.txt||'',maxW);if(lines.length*fs*1.2<=h-pad*2)break}
   var lh=fs*1.2,yy=y+h/2-(lines.length-1)*lh/2,xx=align==='left'?x+pad:align==='right'?x+w-pad:x+w/2;
-  if(L.shadow){c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=8;c.shadowOffsetY=3}
-  lines.forEach(function(line,i){if((L.strokeWidth||0)>0){c.lineJoin='round';c.lineWidth=Number(L.strokeWidth);c.strokeStyle=L.strokeColor||'#ffffff';c.strokeText(line,xx,yy+i*lh)}c.fillStyle=L.tc||'#ffffff';c.fillText(line,xx,yy+i*lh)});
+  c.lineJoin='round';c.shadowColor=p.shadow;c.shadowBlur=p.blur;c.shadowOffsetY=p.dy;
+  lines.forEach(function(line,i){
+    var sw=L.strokeWidth!==undefined?Number(L.strokeWidth):p.sw;
+    if(sw>0){c.lineWidth=sw;c.strokeStyle=L.strokeColor||p.stroke;c.strokeText(line,xx,yy+i*lh)}
+    if(style==='clean'){c.fillStyle=L.tc||p.a}
+    else{var grad=c.createLinearGradient(0,yy-fs/2,0,yy+fs/2);grad.addColorStop(0,p.a);grad.addColorStop(1,p.b);c.fillStyle=grad}
+    c.fillText(line,xx,yy+i*lh);
+  });
   c.restore();
 }
 function names(){$('ly').textContent='';LY.forEach(function(L,i){var e=document.createElement('option');e.value=i;e.textContent=(L.t==='p'?'ছবি ':L.t==='t'?'লেখা ':'বাক্স ')+(i+1);$('ly').appendChild(e)});if(AC>=0)$('ly').value=AC}
-function sync(){names();var L=LY[AC];if(!L)return;for(var k in MAP)$(k).value=k==='lz'?L.z*100:L[MAP[k]];$('ls').value=L.s;$('lc').value=L.c;$('lt').value=L.txt||'';$('ltc').value=L.tc||'#ffffff';$('lf').value=L.font||'Anek Bangla';$('lweight').value=L.weight||'700';$('lalign').value=L.align||'center';$('lstroke').value=L.strokeColor||'#ffffff';$('lstrokew').value=L.strokeWidth||0}
+function sync(){names();var L=LY[AC];if(!L)return;for(var k in MAP)$(k).value=k==='lz'?L.z*100:L[MAP[k]];$('ls').value=L.s;$('lc').value=L.c;$('lt').value=L.txt||'';$('ltc').value=L.tc||'#ffffff';$('lf').value=L.font||'Anek Bangla';$('lweight').value=L.weight||'700';$('lstyle').value=L.style||'auto';$('lalign').value=L.align||'center';$('lstroke').value=L.strokeColor||'#ffffff';$('lstrokew').value=L.strokeWidth||0}
 [['lw','চওড়া',5,100],['lh','লম্বা',3,100],['cx','ডানে-বাঁয়ে সরান',0,100],['cy','ওপর-নিচে সরান',0,100],['lz','ছবির জুম',100,400],['px','ছবির ভেতরে ডানে-বাঁয়ে',-50,50],['py','ছবির ভেতরে ওপর-নিচে',-50,50],['lb','কিনারার মোটা',0,30]].forEach(function(a){var l=document.createElement('label'),e=document.createElement('input');l.textContent=a[1];l.htmlFor=a[0];e.type='range';e.id=a[0];e.min=a[2];e.max=a[3];e.value=a[2];e.oninput=function(){var L=LY[AC];if(!L)return;L[MAP[a[0]]]=a[0]==='lz'?e.value/100:+e.value;draw()};$('sl2').appendChild(l);$('sl2').appendChild(e)});
 $('ls').onchange=function(){if(LY[AC]){LY[AC].s=this.value;draw()}};
 $('lc').oninput=function(){if(LY[AC]){LY[AC].c=this.value;draw()}};
 $('lt').oninput=function(){if(LY[AC]){LY[AC].txt=this.value;draw()}};
 $('ltc').oninput=function(){if(LY[AC]){LY[AC].tc=this.value;draw()}};
-$('lf').onchange=function(){if(LY[AC]){LY[AC].font=this.value;var L=LY[AC];if(document.fonts&&document.fonts.load){document.fonts.load((L.weight||'700')+' 48px "'+L.font+'"').then(draw).catch(draw)}draw()}};
+function applyFontLook(L,font){var looks={'Anek Bangla':'royal','Baloo Da 2':'festive','Noto Serif Bengali':'elegant','Noto Sans Bengali':'clean','Atma':'neon','Galada':'gold','Mina':'classic','Tiro Bangla':'elegant','Hind Siliguri':'shadow'};L.font=font;L.style=looks[font]||'auto';$('lstyle').value=L.style;L.weight=(font==='Galada'||font==='Atma')?'400':'800';$('lweight').value=L.weight;L.strokeWidth=L.style==='clean'?0:(L.style==='elegant'?1:4);$('lstrokew').value=L.strokeWidth;L.strokeColor=({'royal':'#082d75','festive':'#a40025','elegant':'#57452c','neon':'#063b65','gold':'#6c2600','classic':'#8f101b','shadow':'#49352c'})[L.style]||'#ffffff';$('lstroke').value=L.strokeColor;var Lfont=L.font;if(document.fonts&&document.fonts.load){document.fonts.load((L.weight||'700')+' 48px "'+Lfont+'"').then(draw).catch(draw)}draw()}
+$('lf').onchange=function(){if(LY[AC])applyFontLook(LY[AC],this.value)};
+$('lstyle').onchange=function(){if(LY[AC]){LY[AC].style=this.value;draw()}};
 $('lweight').onchange=function(){if(LY[AC]){LY[AC].weight=this.value;var L=LY[AC];if(document.fonts&&document.fonts.load){document.fonts.load(L.weight+' 48px "'+(L.font||'Anek Bangla')+'"').then(draw).catch(draw)}draw()}};
 $('lalign').onchange=function(){if(LY[AC]){LY[AC].align=this.value;draw()}};
 $('lstroke').oninput=function(){if(LY[AC]){LY[AC].strokeColor=this.value;draw()}};
 $('lstrokew').oninput=function(){if(LY[AC]){LY[AC].strokeWidth=+this.value;draw()}};
 $('ly').onchange=function(){AC=+this.value;sync();draw()};
 $('ld').onclick=function(){if(AC>=0){LY.splice(AC,1);AC=LY.length?0:-1;sync();draw()}};
-$('at').onclick=function(){LY.push({t:'t',cx:50,cy:50,w:54,h:14,s:'r',z:1,px:0,py:0,bw:0,c:'transparent',txt:'আপনার লেখা লিখুন',tc:'#ffffff',font:'Anek Bangla',weight:'800',align:'center',strokeColor:'#7f1d1d',strokeWidth:0,shadow:true});AC=LY.length-1;sync();draw()};
+$('at').onclick=function(){LY.push({t:'t',cx:50,cy:50,w:54,h:14,s:'r',z:1,px:0,py:0,bw:0,c:'transparent',txt:'আপনার লেখা লিখুন',tc:'#ffffff',font:'Anek Bangla',weight:'800',align:'center',style:'royal',strokeColor:'#082d75',strokeWidth:4,shadow:true});AC=LY.length-1;sync();draw()};
 $('ab').onclick=function(){LY.push({t:'b',cx:50,cy:50,w:40,h:10,s:'r',z:1,px:0,py:0,bw:0,c:'#8a0f1a',txt:'নতুন লেখা',tc:'#ffffff',font:'Anek Bangla',weight:'700'});AC=LY.length-1;sync();draw()};
 function rd(inp,cb){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){cb(im)};im.src=r.result};r.readAsDataURL(f);inp.value=''}
 function addP(im){var g=!BASE;LY.push({t:'p',img:im,cx:g&&$('lay').value==='0'?19:50,cy:g?55:50,w:30,h:30,s:'c',z:1,px:0,py:0,bw:8,c:'#ffffff'});AC=LY.length-1;sync();draw()}
