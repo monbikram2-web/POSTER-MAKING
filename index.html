@@ -54,7 +54,7 @@ small{color:var(--mut)}
 <label for="ph">নিজের ছবি যোগ করুন (ইচ্ছে হলে; মাপ ও জায়গা ঠিক করার অংশ নিচে "৪"-এ)</label>
 <input type="file" id="ph" accept="image/*">
 <div class="row">
-<div><label for="tpl">পোস্টারের টেমপ্লেট</label><select id="tpl"><option value="3">পরিষ্কার লেখার অংশ + বিপরীত পাশে বিষয়ের ছবি</option><option value="4">AI দিয়ে সম্পূর্ণ ব্ল্যাঙ্ক পোস্টার + নিচে পরিচিতির জায়গা</option><option value="2">আধুনিক প্রচারধর্মী</option><option value="1">সম্পূর্ণ ছবির ওপর লেখা (বড় ব্যানার)</option><option value="0">রঙিন বাক্সের নকশা</option></select></div>
+<div><label for="tpl">পোস্টারের টেমপ্লেট</label><select id="tpl"><option value="4" selected>AI দিয়ে সম্পূর্ণ ব্ল্যাঙ্ক পোস্টার + নিচে পরিচিতির জায়গা</option><option value="3">পরিষ্কার লেখার অংশ + বিপরীত পাশে বিষয়ের ছবি</option><option value="2">আধুনিক প্রচারধর্মী</option><option value="1">সম্পূর্ণ ছবির ওপর লেখা (বড় ব্যানার)</option><option value="0">রঙিন বাক্সের নকশা</option></select></div>
 <div><label for="sc">পিছনের ছবি</label><select id="sc"></select></div>
 <div><label for="platform">কোথায় প্রকাশ করবেন?</label><select id="platform"><option value="fb">ফেসবুক পোস্ট</option><option value="ig">ইনস্টাগ্রাম পোস্ট</option><option value="wa">হোয়াটসঅ্যাপ স্ট্যাটাস</option><option value="story">ইনস্টাগ্রাম/ফেসবুক স্টোরি বা রিল</option><option value="yt">ইউটিউব থাম্বনেইল</option><option value="land">ওয়েবসাইট/ল্যান্ডস্কেপ ব্যানার</option><option value="custom">নিজের নির্ধারিত মাপ</option></select></div>
 <div><label for="side">লেখা কোন পাশে থাকবে?</label><select id="side"><option value="left">লেখা বাঁদিকে, ছবি ডানদিকে</option><option value="right">লেখা ডানদিকে, ছবি বাঁদিকে</option></select></div>
@@ -151,10 +151,11 @@ if(template!==0){
     // This renderer always reserves a clean text panel and a separate footer.
     var panelW=W*(Math.max(38,Math.min(62,parseInt($('panelWidth').value,10)||55))/100);
     var footerH=H*(Math.max(8,Math.min(22,parseInt($('footerHeight').value,10)||12))/100);
-    var bodyH=H-footerH, imageX=panelW, imageW=W-panelW;
+    var bodyH=H-footerH, textOnRight=$('side').value==='right';
+    var panelX=textOnRight?W-panelW:0, imageX=textOnRight?0:panelW, imageW=W-panelW;
     c.fillStyle=$('panelColor').value||'#fff8e9';
-    c.fillRect(0,0,W,bodyH);
-    // Draw the generated topic image ONLY in the right image window.
+    c.fillRect(panelX,0,panelW,bodyH);
+    // Draw the generated topic image ONLY in the opposite image window.
     c.save();
     c.beginPath();c.rect(imageX,0,imageW,bodyH);c.clip();
     if(AI_BG){
@@ -162,7 +163,7 @@ if(template!==0){
       var iw=AI_BG.width*scale,ih=AI_BG.height*scale;
       c.drawImage(AI_BG,imageX+(imageW-iw)/2,(bodyH-ih)/2,iw,ih);
     }else{
-      var ig=c.createLinearGradient(imageX,0,W,bodyH);
+      var ig=c.createLinearGradient(imageX,0,imageX+imageW,bodyH);
       ig.addColorStop(0,'#6f1d2a');ig.addColorStop(1,'#e8a24d');
       c.fillStyle=ig;c.fillRect(imageX,0,imageW,bodyH);
     }
@@ -327,8 +328,8 @@ $('ls').onchange=function(){if(LY[AC]){LY[AC].s=this.value;draw()}};
 $('lc').oninput=function(){if(LY[AC]){LY[AC].c=this.value;draw()}};
 $('lt').oninput=function(){if(LY[AC]){LY[AC].txt=this.value;draw()}};
 $('ltc').oninput=function(){if(LY[AC]){LY[AC].tc=this.value;draw()}};
-$('lf').onchange=function(){if(LY[AC]){LY[AC].font=this.value;draw()}};
-$('lweight').onchange=function(){if(LY[AC]){LY[AC].weight=this.value;draw()}};
+$('lf').onchange=function(){if(LY[AC]){LY[AC].font=this.value;var L=LY[AC];if(document.fonts&&document.fonts.load){document.fonts.load((L.weight||'700')+' 48px "'+L.font+'"').then(draw).catch(draw)}draw()}};
+$('lweight').onchange=function(){if(LY[AC]){LY[AC].weight=this.value;var L=LY[AC];if(document.fonts&&document.fonts.load){document.fonts.load(L.weight+' 48px "'+(L.font||'Anek Bangla')+'"').then(draw).catch(draw)}draw()}};
 $('lalign').onchange=function(){if(LY[AC]){LY[AC].align=this.value;draw()}};
 $('lstroke').oninput=function(){if(LY[AC]){LY[AC].strokeColor=this.value;draw()}};
 $('lstrokew').oninput=function(){if(LY[AC]){LY[AC].strokeWidth=+this.value;draw()}};
