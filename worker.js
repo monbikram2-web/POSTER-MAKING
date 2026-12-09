@@ -132,7 +132,7 @@ async function makeDesign(env, prompt) {
   }
   const design = cleanDesign(parsed);
   const imagePrompt = cleanString(parsed.image_prompt, 1800);
-  if (!design.title && !design.big) throw new Error("Text model returned an empty poster design.");
+  if (!prompt.includes("BLANK_POSTER_LAYOUT_V1") && !design.title && !design.big) throw new Error("Text model returned an empty poster design.");
   if (!imagePrompt) throw new Error("Text model did not provide a subject-specific image prompt.");
   return { design, imagePrompt };
 }
