@@ -54,7 +54,7 @@ small{color:var(--mut)}
 <label for="ph">নিজের ছবি যোগ করুন (ইচ্ছে হলে; মাপ ও জায়গা ঠিক করার অংশ নিচে "৪"-এ)</label>
 <input type="file" id="ph" accept="image/*">
 <div class="row">
-<div><label for="tpl">পোস্টারের টেমপ্লেট</label><select id="tpl"><option value="4" selected>ব্ল্যাঙ্ক ডিজাইন: পরিষ্কার লেখা + বিষয়ের ছবি + ফুটার</option><option value="3">দুই ভাগ: এক পাশে লেখা, বিপরীতে বড় ছবি</option><option value="5">এডিটোরিয়াল: ছবি বামে, লেখা ডানে</option><option value="6">ফটো-হেডার: উপরে বড় ছবি, নিচে পরিষ্কার লেখা</option><option value="7">প্রচারপত্র: বড় শিরোনাম + ছবি + তথ্য-ফুটার</option><option value="2">আধুনিক প্রচারধর্মী</option><option value="1">সম্পূর্ণ ছবির ওপর লেখা (বড় ব্যানার)</option><option value="0">রঙিন বাক্সের নকশা</option></select></div>
+<div><label for="tpl">পোস্টারের টেমপ্লেট</label><select id="tpl"><option value="4" selected>ব্ল্যাঙ্ক ডিজাইন: পরিষ্কার লেখা + বিষয়ের ছবি + ফুটার</option><option value="3">দুই ভাগ: এক পাশে লেখা, বিপরীতে বড় ছবি</option><option value="5">এডিটোরিয়াল: ছবি বামে, লেখা ডানে</option><option value="6">ফটো-হেডার: উপরে বড় ছবি, নিচে পরিষ্কার লেখা</option><option value="7">প্রচারপত্র: বড় শিরোনাম + ছবি + তথ্য-ফুটার</option><option value="8">মেলা ও উৎসব: ছবির ব্যানার + তথ্য কার্ড</option><option value="2">আধুনিক প্রচারধর্মী</option><option value="1">সম্পূর্ণ ছবির ওপর লেখা (বড় ব্যানার)</option><option value="0">রঙিন বাক্সের নকশা</option></select></div>
 <div><label for="sc">পিছনের ছবি</label><select id="sc"></select></div>
 <div><label for="platform">কোথায় প্রকাশ করবেন?</label><select id="platform"><option value="fb">ফেসবুক পোস্ট</option><option value="ig">ইনস্টাগ্রাম পোস্ট</option><option value="wa">হোয়াটসঅ্যাপ স্ট্যাটাস</option><option value="story">ইনস্টাগ্রাম/ফেসবুক স্টোরি বা রিল</option><option value="yt">ইউটিউব থাম্বনেইল</option><option value="land">ওয়েবসাইট/ল্যান্ডস্কেপ ব্যানার</option><option value="custom">নিজের নির্ধারিত মাপ</option></select></div>
 <div><label for="side">লেখা কোন পাশে থাকবে?</label><select id="side"><option value="left">লেখা বাঁদিকে, ছবি ডানদিকে</option><option value="right">লেখা ডানদিকে, ছবি বাঁদিকে</option></select></div>
@@ -238,20 +238,29 @@ if(template!==0){
     });
     lay(c,W,H);return;
   }
-  if(template===5||template===6||template===7){
-    var foot=H*(template===7?0.15:0.10),body=H-foot,panelColor=$('panelColor').value||'#fff8e9';
-    var topImage=template===6,imageLeft=template===5;
-    var imageRect=topImage?{x:0,y:0,w:W,h:body*.48}:imageLeft?{x:0,y:0,w:W*.46,h:body}:{x:0,y:0,w:W,h:body*.40};
-    var textRect=topImage?{x:W*.07,y:body*.50,w:W*.86,h:body*.48}:imageLeft?{x:W*.51,y:0,w:W*.44,h:body}:{x:W*.07,y:body*.43,w:W*.86,h:body*.55};
-    c.save();c.fillStyle=panelColor;c.fillRect(0,0,W,body);
-    c.beginPath();c.rect(imageRect.x,imageRect.y,imageRect.w,imageRect.h);c.clip();
+  if(template===5||template===6||template===7||template===8){
+    var eventMode=template===8,foot=H*(template===7?0.15:eventMode?0.13:0.10),body=H-foot;
+    var panelColor=$('panelColor').value||'#fff8e9',footerColor=$('footerColor').value||'#7f1d1d';
+    var imageRect,textRect;
+    if(template===5){imageRect={x:0,y:0,w:W*.46,h:body};textRect={x:W*.51,y:body*.045,w:W*.44,h:body*.91}}
+    else if(template===6){imageRect={x:0,y:0,w:W,h:body*.46};textRect={x:W*.07,y:body*.49,w:W*.86,h:body*.48}}
+    else if(template===7){imageRect={x:0,y:0,w:W,h:body*.38};textRect={x:W*.07,y:body*.41,w:W*.86,h:body*.57}}
+    else{imageRect={x:0,y:0,w:W,h:body*.43};textRect={x:W*.065,y:body*.46,w:W*.87,h:body*.51}}
+    c.fillStyle=panelColor;c.fillRect(0,0,W,body);
+    c.save();c.beginPath();c.rect(imageRect.x,imageRect.y,imageRect.w,imageRect.h);c.clip();
     if(AI_BG){var sca=Math.max(imageRect.w/AI_BG.width,imageRect.h/AI_BG.height),iw=AI_BG.width*sca,ih=AI_BG.height*sca;c.drawImage(AI_BG,imageRect.x+(imageRect.w-iw)/2,imageRect.y+(imageRect.h-ih)/2,iw,ih)}
     else{var gg=c.createLinearGradient(imageRect.x,imageRect.y,imageRect.x+imageRect.w,imageRect.y+imageRect.h);gg.addColorStop(0,'#6d2634');gg.addColorStop(1,'#e9ad5a');c.fillStyle=gg;c.fillRect(imageRect.x,imageRect.y,imageRect.w,imageRect.h)}
-    c.restore();c.fillStyle=$('footerColor').value||'#7f1d1d';c.fillRect(0,body,W,foot);
-    var items=[{t:v('pre'),s:.055},{t:v('title'),s:.15},{t:v('upl'),s:.05},{t:v('big'),s:.12},{t:v('msg'),s:.16},{t:[v('il'),v('iv'),v('ir')].filter(Boolean).join(' • '),s:.10},{t:v('name'),s:.08}].filter(function(z){return !!z.t});
-    var total=items.reduce(function(a,z){return a+z.s},0),scale=Math.min(1,(textRect.h*.88)/(H*total+items.length*H*.012)),yy=textRect.y+textRect.h*.06;
-    items.forEach(function(z){var hh=H*z.s*scale,fs=Math.max(18,hh*.72);posterLine(z.t,textRect.x+textRect.w/2,yy+hh/2,textRect.w*.94,hh,fs,z.s===.15?tc:z.s===.12?hc:'#38261b','#fff8e9');yy+=hh+H*.012});
-    c.restore();return;
+    c.restore();c.fillStyle=footerColor;c.fillRect(0,body,W,foot);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,body-4,W,4);
+    if(eventMode){c.save();c.shadowColor='rgba(48,25,12,.14)';c.shadowBlur=18;c.shadowOffsetY=4;rr(c,textRect.x,textRect.y,textRect.w,textRect.h,Math.min(30,W*.025));c.fillStyle='#fffdf7';c.fill();c.restore();c.strokeStyle='rgba(126,77,35,.22)';c.lineWidth=2;rr(c,textRect.x,textRect.y,textRect.w,textRect.h,Math.min(30,W*.025));c.stroke();c.fillStyle=hc;c.fillRect(textRect.x+textRect.w*.08,textRect.y+textRect.h*.10,textRect.w*.16,Math.max(5,H*.006))}
+    var items=[{t:v('pre'),s:.052,color:'#79502e',weight:'700'},{t:v('title'),s:eventMode?.135:.125,color:tc,weight:'800'},{t:v('upl'),s:.045,color:'#79502e',weight:'600'},{t:v('big'),s:.105,color:hc,weight:'800'},{t:v('msg'),s:eventMode?.125:.115,color:'#382b22',weight:'500'},{t:[v('il'),v('iv'),v('ir')].filter(Boolean).join('  •  '),s:.085,color:'#4a3829',weight:'700'}].filter(function(z){return !!z.t});
+    var padX=textRect.w*(eventMode?.09:.025),innerX=textRect.x+padX,innerW=textRect.w-padX*2,topPad=textRect.h*(eventMode?.16:.045),bottomPad=textRect.h*.045,available=Math.max(20,textRect.h-topPad-bottomPad),gap=Math.min(H*.012,available*.035);
+    function measureBlocks(scale){var result=[],used=0;items.forEach(function(item){var fs=Math.max(15,H*item.s*scale);c.font=item.weight+' '+fs+'px '+FF;var lines=wrap(c,item.t,innerW),safe=[];lines.forEach(function(line){if(c.measureText(line).width<=innerW){safe.push(line);return}var part='';Array.from(line).forEach(function(ch){if(part&&c.measureText(part+ch).width>innerW){safe.push(part);part=ch}else part+=ch});if(part)safe.push(part)});var lh=fs*1.18,h=safe.length*lh;result.push({lines:safe,font:fs,lineH:lh,color:item.color,weight:item.weight,height:h});used+=h});used+=Math.max(0,result.length-1)*gap;return{blocks:result,height:used}}
+    var fitted=measureBlocks(1),factor=1;while(fitted.height>available&&factor>.42){factor-=.04;fitted=measureBlocks(factor)}
+    var yy=textRect.y+topPad+Math.max(0,(available-fitted.height)/2);
+    fitted.blocks.forEach(function(item){c.save();c.font=item.weight+' '+item.font+'px '+FF;c.fillStyle=item.color;c.textAlign='center';c.textBaseline='top';item.lines.forEach(function(line){c.fillText(line,textRect.x+textRect.w/2,yy);yy+=item.lineH});c.restore();yy+=gap});
+    var footerText=[v('name'),eventMode?[v('il'),v('iv'),v('ir')].filter(Boolean).join('  •  '):''].filter(Boolean).join('     |     ');
+    if(footerText){c.save();var footerLines=wrap(c,footerText,W*.88),fz=Math.max(14,Math.min(H*.034,foot*.25,foot*.68/Math.max(1,footerLines.length))),fh=fz*1.15,fy=body+foot/2-(footerLines.length-1)*fh/2;c.font='700 '+fz+'px '+FF;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fffaf0';footerLines.forEach(function(line,i){c.fillText(line,W/2,fy+i*fh)});c.restore()}
+    lay(c,W,H);return;
   }
   if(template===1){
     posterLine(v('pre'),center,topY,W*.72,H*.07,H*.052,'#fff8e8','#5b1010');
