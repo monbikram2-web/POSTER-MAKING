@@ -141,18 +141,66 @@ if(template!==0){
   }
   var topY=H*.11, usable=H*.78;
   if(template===3){
-    var split=$('side').value==='left', panelW=W*(Math.max(38,Math.min(62,parseInt($('panelWidth').value,10)||49))/100), panelX=split?0:W-panelW;
+    var split=$('side').value==='left';
+    var panelW=W*(Math.max(38,Math.min(62,parseInt($('panelWidth').value,10)||49))/100);
+    var panelX=split?0:W-panelW;
+    var imageX=split?panelW:0;
+    var imageW=W-panelW;
+    // Draw the complete generated subject image into the image column.
+    // Never assume that the AI image itself is pre-split into left/right halves.
+    c.save();
+    c.beginPath();c.rect(imageX,0,imageW,H);c.clip();
+    if(AI_BG){
+      var scale=Math.max(imageW/AI_BG.width,H/AI_BG.height);
+      var iw=AI_BG.width*scale,ih=AI_BG.height*scale;
+      c.drawImage(AI_BG,imageX+(imageW-iw)/2,(H-ih)/2,iw,ih);
+    }
+    c.restore();
+    // The text panel is deliberately plain and fully separate from the subject image.
     c.save();c.fillStyle=$('panelColor').value||'#fff8e9';c.fillRect(panelX,0,panelW,H);c.restore();
-    /* Isolate the subject half of the generated artwork and render it only in the image column. */
-    if(AI_BG){var imageX=split?panelW:0,imageW=W-panelW,sourceX=split?AI_BG.width/2:0,sourceW=AI_BG.width/2;c.save();c.beginPath();c.rect(imageX,0,imageW,H);c.clip();c.drawImage(AI_BG,sourceX,0,sourceW,AI_BG.height,imageX,0,imageW,H);c.restore();}
-    var tx=panelX+panelW*.08, tw=panelW*.84, align='left';
-    posterLine(v('pre'),tx,H*.13,tw,H*.08,H*.047,'#5b2112','#fff8e9',align);
-    posterLine(v('title'),tx,H*.29,tw,H*.19,H*.105,tc,'#fff8e9',align);
-    posterLine(v('upl'),tx,H*.41,tw,H*.07,H*.045,'#6d2a13','#fff8e9',align);
-    posterLine(v('big'),tx,H*.59,tw,H*.20,H*.078,hc,'#fff8e9',align);
-    posterLine(v('msg'),tx,H*.79,tw,H*.22,H*.039,'#422316','#fff8e9',align);
-    var splitInfo=[v('il'),v('iv'),v('ir')].filter(Boolean).join(' • ');
-    posterLine(splitInfo,tx,H*.94,tw,H*.08,H*.03,'#422316','#fff8e9',align);
+
+    var tx=panelX+panelW*.075, tw=panelW*.85;
+    var entries=[
+      {text:v('pre'),font:H*.040,color:'#5b2112',weight:'700'},
+      {text:v('title'),font:H*.090,color:tc,weight:'700'},
+      {text:v('upl'),font:H*.036,color:'#6d2a13',weight:'700'},
+      {text:v('big'),font:H*.060,color:hc,weight:'700'},
+      {text:v('msg'),font:H*.032,color:'#422316',weight:'500'},
+      {text:[v('il'),v('iv'),v('ir')].filter(Boolean).join(' • '),font:H*.025,color:'#422316',weight:'500'}
+    ].filter(function(item){return !!item.text});
+    var available=H*.86,gap=H*.022,factor=1,prepared=[];
+    function prepareText(scaleFactor){
+      var total=0,rows=[];
+      entries.forEach(function(item){
+        var fs=Math.max(16,item.font*scaleFactor);
+        c.font=item.weight+' '+fs+'px '+FF;
+        var lines=wrap(c,item.text,tw);
+        // Split an unusually long unbroken token so it cannot escape the text panel.
+        var safe=[];
+        lines.forEach(function(line){
+          if(c.measureText(line).width<=tw){safe.push(line);return}
+          var part='';
+          Array.from(line).forEach(function(ch){
+            if(part&&c.measureText(part+ch).width>tw){safe.push(part);part=ch}else part+=ch;
+          });
+          if(part)safe.push(part);
+        });
+        var lineH=fs*1.22,blockH=safe.length*lineH;
+        rows.push({font:fs,lines:safe,color:item.color,weight:item.weight,lineH:lineH,height:blockH});
+        total+=blockH;
+      });
+      total+=Math.max(0,rows.length-1)*gap;
+      return {rows:rows,total:total};
+    }
+    prepared=prepareText(factor);
+    while(prepared.total>available&&factor>.48){factor-=.04;prepared=prepareText(factor)}
+    var y=H*.07+Math.max(0,(available-prepared.total)/2);
+    prepared.rows.forEach(function(item){
+      c.save();c.font=item.weight+' '+item.font+'px '+FF;c.fillStyle=item.color;
+      c.textAlign='left';c.textBaseline='top';
+      item.lines.forEach(function(line){c.fillText(line,tx,y);y+=item.lineH});
+      c.restore();y+=gap;
+    });
     lay(c,W,H);return;
   }
   if(template===1){
@@ -208,8 +256,8 @@ if(ch==='{')depth++;else if(ch==='}'&&--depth===0)return JSON.parse(raw.slice(st
 }
 throw new Error('অসম্পূর্ণ JSON');
 }
-var AI_URL='https://poster-ai-api.monbikram2.workers.dev/';try{var savedAIURL=localStorage.getItem('ai_url')||'';AI_URL=savedAIURL||AI_URL;if(AI_URL.indexOf('poster-making-ai.monbikram2.workers.dev')>=0){AI_URL='https://poster-ai-api.monbikram2.workers.dev/';localStorage.setItem('ai_url',AI_URL)}}catch(e){}/* Preview/editor must remain visible even when AI is not configured. */$('cfg').onclick=function(){var u=prompt('এআই-এর ঠিকানা (Worker URL) বসান। ফাঁকা রাখলে এআই বন্ধ থাকবে:',AI_URL);if(u!==null){try{localStorage.setItem('ai_url',u.trim())}catch(e){}location.reload()}};async function useS(){if(!AI_URL)return null;return async function(q){var r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,task:'poster_design',image_required:true,return_format:'json'})});var d;try{d=await r.json()}catch(e){throw new Error('Worker থেকে বৈধ JSON উত্তর আসেনি (HTTP '+r.status+')')}if(!r.ok||d.ok===false){var detail=d.detail||d.error||('HTTP '+r.status);throw new Error(String(detail).slice(0,220))}var o=d.output||d.result||d.data||d,im=o.imageUrl||o.image_url||o.backgroundImage||o.background_image||o.image||o.url||null,b64=o.imageBase64||o.image_base64||o.b64_json||null;if(!im&&Array.isArray(o.images)&&o.images.length){var first=o.images[0];im=typeof first==='string'?first:(first.url||first.image_url||null);b64=b64||(first.b64_json||first.imageBase64||null)}if(!im&&Array.isArray(o.data)&&o.data.length){var item=o.data[0];im=item.url||null;b64=b64||(item.b64_json||null)}return{text:o.text||o.design||o.content||d.text||'',imageUrl:im,imageBase64:b64}}}
-async function ask(q,busy){var s=await useS();if(!s){st('এআই সহায়তা চালু নেই। এআই সেটিংসে Worker URL দিন।');return null}st(busy);try{var r=await s(q,{cache:false});if(!r.text)throw new Error('Worker থেকে পোস্টারের লেখা ফেরত আসেনি।');var j=parse(r.text);if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('এআই-এর উত্তরটি সঠিক JSON নকশা নয়।');if(r.imageUrl)j._posterImage=r.imageUrl;else if(r.imageBase64)j._posterImage=String(r.imageBase64).startsWith('data:image/')?r.imageBase64:'data:image/png;base64,'+r.imageBase64;return j}catch(e){var m=String(e&&e.message||e||'অজানা ত্রুটি');st('এআই অনুরোধ ব্যর্থ: '+m.slice(0,220));return null}}
+var AI_URL='https://poster-ai-api.monbikram2.workers.dev/';try{var savedAIURL=localStorage.getItem('ai_url')||'';AI_URL=savedAIURL||AI_URL;if(AI_URL.indexOf('poster-making-ai.monbikram2.workers.dev')>=0){AI_URL='https://poster-ai-api.monbikram2.workers.dev/';localStorage.setItem('ai_url',AI_URL)}}catch(e){}/* Preview/editor must remain visible even when AI is not configured. */$('cfg').onclick=function(){var u=prompt('এআই-এর ঠিকানা (Worker URL) বসান। ফাঁকা রাখলে এআই বন্ধ থাকবে:',AI_URL);if(u!==null){try{localStorage.setItem('ai_url',u.trim())}catch(e){}location.reload()}};async function useS(){if(!AI_URL)return null;return async function(q){var r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,task:'poster_design',image_required:true,return_format:'json'})});var d;try{d=await r.json()}catch(e){throw new Error('Worker থেকে বৈধ JSON উত্তর আসেনি (HTTP '+r.status+')')}if(!r.ok||d.ok===false){var detail=d.detail||d.error||('HTTP '+r.status);throw new Error(String(detail).slice(0,220))}var o=d.output||d.result||d.data||d,im=o.imageUrl||o.image_url||o.backgroundImage||o.background_image||o.image||o.url||null,b64=o.imageBase64||o.image_base64||o.b64_json||null;if(!im&&Array.isArray(o.images)&&o.images.length){var first=o.images[0];im=typeof first==='string'?first:(first.url||first.image_url||null);b64=b64||(first.b64_json||first.imageBase64||null)}if(!im&&Array.isArray(o.data)&&o.data.length){var item=o.data[0];im=item.url||null;b64=b64||(item.b64_json||null)}return{text:o.text||o.design||o.content||d.text||'',imageUrl:im,imageBase64:b64,imageMime:o.imageMime||o.image_mime||d.imageMime||d.image_mime||'image/jpeg'}}}
+async function ask(q,busy){var s=await useS();if(!s){st('এআই সহায়তা চালু নেই। এআই সেটিংসে Worker URL দিন।');return null}st(busy);try{var r=await s(q,{cache:false});if(!r.text)throw new Error('Worker থেকে পোস্টারের লেখা ফেরত আসেনি।');var j=parse(r.text);if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('এআই-এর উত্তরটি সঠিক JSON নকশা নয়।');if(r.imageUrl)j._posterImage=r.imageUrl;else if(r.imageBase64)j._posterImage=String(r.imageBase64).startsWith('data:image/')?r.imageBase64:'data:'+(r.imageMime||'image/jpeg')+';base64,'+r.imageBase64;return j}catch(e){var m=String(e&&e.message||e||'অজানা ত্রুটি');st('এআই অনুরোধ ব্যর্থ: '+m.slice(0,220));return null}}
 var prev=null,TX=['pre','title','upl','big','msg','il','iv','ir'];
 function cur(){var o={};TX.forEach(function(k){o[k]=v(k)});o.template=+$('tpl').value;o.scene=+$('sc').value;o.backgroundPrompt=$('bgp').value.trim();o.platform=$('platform').value;o.side=$('side').value;o.panelColor=$('panelColor').value;o.panelWidth=+$('panelWidth').value;o.layout=+$('lay').value;o.c1=$('c1').value;o.c2=$('c2').value;o.c3=$('c3').value;o.size=+$('sl').value;return o}
 function put(j){TX.forEach(function(k){if(typeof j[k]==='string')$('f_'+k).value=j[k]});if(+$('sc').value!==9&&j.scene>=0&&j.scene<SC.length)$('sc').value=j.scene;if(j.layout===0||j.layout===1)$('lay').value=j.layout;['c1','c2','c3'].forEach(function(k){if(/^#[0-9a-fA-F]{6}$/.test(j[k]||''))$(k).value=j[k]});if(j.size>=70&&j.size<=115)$('sl').value=j.size}
