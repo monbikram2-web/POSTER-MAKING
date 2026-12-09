@@ -160,8 +160,8 @@ if(template>=9&&template<=48){
     [0,.62,1,.38,.06,.06,.88,.48,'round','center','gold'],[0,0,.38,1,.42,.08,.52,.84,'hex','center','cream'],
     [.06,0,.88,.50,.06,.54,.88,.38,'arch','center','dark'],[0,.28,1,.72,.10,.04,.80,.34,'diagonal2','center','gold']
    ];
-   var L=layouts[template-9],ix=W*L[0],iy=H*L[1],iw=W*L[2],ih=H*L[3],tx=W*L[4],ty=H*L[5],tw=W*L[6],th=H*L[7],shape=L[8],align=L[9],accent=L[10];
-   var paper=accent==='dark'?'#19151b':accent==='gold'?'#fff3d3':'#fffaf2',ink=accent==='dark'?'#fff5e5':accent==='gold'?'#54231b':'#29232a';
+   var L=layouts[template-9],heroPct=Math.max(20,Math.min(70,+$('heroHeight').value||43))/43,cardPct=Math.max(55,Math.min(98,+$('cardWidth').value||88))/88,ix=W*L[0],iy=H*L[1],iw=W*L[2],ih=Math.min(H-iy,H*L[3]*heroPct),tx=W*L[4],ty=H*L[5],tw=Math.min(W-tx,W*L[6]*cardPct),th=H*L[7],shape=L[8],align=L[9],accent=L[10];
+   var paper=$('panelColor').value|| (accent==='dark'?'#19151b':accent==='gold'?'#fff3d3':'#fffaf2'),ink=accent==='dark'?'#fff5e5':accent==='gold'?'#54231b':'#29232a';
    c.fillStyle=paper;c.fillRect(0,0,W,H);
    c.save();c.beginPath();
    if(shape==='circle'){c.ellipse(ix+iw/2,iy+ih/2,iw*.49,ih*.49,0,0,Math.PI*2)}
@@ -181,10 +181,10 @@ if(template>=9&&template<=48){
    var title=v('title'),big=v('big'),msg=v('msg'),pre=v('pre'),upl=v('upl'),info=[v('il'),v('iv'),v('ir')].filter(Boolean).join('  •  ');
    var cx2=tx+tw/2,baseY=ty+th*.18,txtX=align==='left'?tx+tw*.09:cx2,txtW=tw*.82;
    if(pre)T(c,pre,txtX,baseY,txtW,th*.10,H*.038,'700',2,ink,'');
-   if(title)T(c,title,txtX,ty+th*.36,txtW,th*.30,H*.105,'900',3,accent==='gold'?'#a52332':ink,'');
+   if(title)T(c,title,txtX,ty+th*.36,txtW,th*.30,H*.105,'900',3,$('c2').value|| (accent==='gold'?'#a52332':ink),'');
    if(upl)T(c,upl,txtX,ty+th*.55,txtW,th*.10,H*.035,'700',2,ink,'');
-   if(big)T(c,big,txtX,ty+th*.69,txtW,th*.24,H*.064,'800',3,accent==='gold'?'#9e2735':ink,'');
-   if(msg)T(c,msg,txtX,ty+th*.84,txtW,th*.25,H*.036,'500',4,ink,'');
+   if(big)T(c,big,txtX,ty+th*.69,txtW,th*.24,H*.064,'800',3,$('c3').value|| (accent==='gold'?'#9e2735':ink),'');
+   if(msg)T(c,msg,txtX,ty+th*.84,txtW,th*.25,H*.036,'500',4,$('c1').value||ink,'');
    if(info)T(c,info,W/2,H*.96,W*.88,H*.07,H*.028,'700',2,ink,'');
    if(v('name'))T(c,v('name'),W/2,H*.91,W*.82,H*.07,H*.030,'700',2,ink,'');
    // Distinct accent marks are part of the preset's visual identity.
