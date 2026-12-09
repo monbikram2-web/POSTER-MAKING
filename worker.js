@@ -98,11 +98,21 @@ async function makeImage(env, prompt) {
     prompt: prompt.slice(0, 2048),
     steps: 4
   });
-  const image = result?.image || result?.data?.image || result?.output?.image;
-  if (typeof image !== "string" || image.length < 100) {
-    throw new Error("The image model returned no usable image.");
+  let bytes = result?.image || result?.data?.image || result?.output?.image || result;
+  if (bytes instanceof ArrayBuffer) bytes = new Uint8Array(bytes);
+  if (ArrayBuffer.isView(bytes)) {
+    const view = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < view.length; i += chunkSize) {
+      binary += String.fromCharCode(...view.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
   }
-  return image;
+  if (typeof bytes === "string" && bytes.length > 100) {
+    return bytes.replace(/^data:image\\/[^;]+;base64,/, "");
+  }
+  throw new Error("The image model returned no usable image bytes.");
 }
 
 export default {
