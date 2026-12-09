@@ -100,7 +100,7 @@ async function makeDesign(env, prompt) {
     "Keep title 2-4 words, big 4-6 words, msg at most 25 Bengali words.",
     "Choose scene from 0..8: 0 sunrise/river, 1 lamps/light, 2 autumn kash flowers, 3 Eid moon, 4 Christmas, 5 national flag, 6 birthday, 7 lotus/learning, 8 generic flowers.",
     "Choose layout 0 or 1. Colors c1/c2/c3 must be six-digit hex colors.",
-    "Also include image_prompt in English: a polished portrait poster BACKGROUND only, no letters, no words, no logos, no watermark, with clear calm space for Bengali typography.",
+    "Create image_prompt in English as a detailed, subject-specific visual brief for the image model. The background must visibly depict the exact event/topic and the user’s explicit background customization instructions from the request. Do not use generic flowers, generic nature, or unrelated scenery unless the topic or user specifically asks for them. For Durga Puja, use relevant Durga Puja visual elements such as a tasteful Durga idol/pandal, dhak, conch, lamps, alpana, or festive lights as appropriate; for education use books/classroom/learning elements; for healthcare use clean medical/healthcare visuals; for civic or political topics use relevant neutral civic imagery. Choose only elements that fit the actual topic. Make a polished portrait poster BACKGROUND only, no letters, no words, no logos, no watermark, and leave a clear uncluttered area for Bengali typography.",
     'Required JSON keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt.'
   ].join(" ");
   const result = await env.AI.run(TEXT_MODEL, {
