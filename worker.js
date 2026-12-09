@@ -168,7 +168,7 @@ export default {
             "Theme: " + prompt + ". No text, no letters, no logo, no watermark. " +
             "Leave uncluttered space for separately rendered typography."
           );
-          imageBase64 = await makeImage(env, visualPrompt);
+          imageBase64 = "data:image/jpeg;charset=utf-8;base64," + await makeImage(env, visualPrompt);
         }
         return json({
           text: JSON.stringify(design),
