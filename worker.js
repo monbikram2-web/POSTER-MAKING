@@ -78,6 +78,38 @@ function cleanDesign(value, blankMode = false) {
   };
 }
 
+function buildArtDirection(presetName, presetCategory, userPrompt, settings) {
+  const name = String(presetName || "").toLowerCase();
+  const category = String(presetCategory || "").toLowerCase();
+  const subject = String(userPrompt || "").slice(0, 1800);
+  const base = [
+    "Create a bespoke background image asset whose visual art direction belongs to the selected poster preset, not a generic stock background.",
+    "Read the actual subject and identify its central visual motif before choosing any scene. The background must depict that subject, not merely use vaguely related decoration.",
+    "Use a deliberate composition: clear focal subject, controlled depth, foreground-midground-background separation, believable perspective, intentional camera angle, directional lighting and a restrained palette.",
+    "Reserve clean negative space only where the locked renderer's text/card region actually needs it. Do not place faces, important objects, bright highlights or detailed patterns behind text.",
+    "Keep all essential subjects inside the safe crop of the image window. Avoid cutting off faces, hands, idols, products, signs or other meaningful objects.",
+    "No text, letters, typography, numbers, logos, watermarks, mock poster, frames, borders or UI elements. The website adds all typography and panels.",
+    "Avoid the same default orange gradient, generic flower wallpaper, random bokeh and unrelated decorative filler. Each prompt must be specific to the subject."
+  ];
+  const styles = [
+    [/রাজকীয়|royal|durga|শারদীয়া|পূজা|ধর্মীয়|festival|উৎসব/, "ROYAL / FESTIVAL ART DIRECTION: cinematic ceremonial scene, layered architectural depth, rich vermilion, antique gold and deep jewel tones, handcrafted ornamental details inspired by the actual festival, dramatic but controlled warm light. Show authentic subject matter; do not add unrelated religious symbols."],
+    [/মেলা|লোকসংস্কৃতি|গ্রামীণ|fair|folk/, "FAIR / FOLK ART DIRECTION: lively real-world fairground atmosphere, depth from foreground stalls to distant rides or stage, colorful practical lights, rich but balanced festive colors, documentary-cinematic realism. Keep one readable main focal subject."],
+    [/কর্পোরেট|brand|ব্র্যান্ড|পণ্য|product|বিজ্ঞাপন|অফার|উদ্বোধন|corporate/, "PREMIUM COMMERCIAL ART DIRECTION: polished product/editorial photography, controlled studio or architectural lighting, sophisticated material detail, confident negative space, limited brand-safe palette, premium visual restraint. Never invent a logo or label."],
+    [/রাজনৈতিক|জনসভা|সমাবেশ|প্রচারণা|political/, "PUBLIC CAMPAIGN ART DIRECTION: credible documentary-style civic gathering or public-service scene, clear human focal point, strong but dignified contrast, purposeful environment and clean crop. Do not invent party symbols, flags, slogans or identifiable public figures."],
+    [/রক্তদান|স্বাস্থ্য|সেবামূলক|পরিবেশ|সামাজিক|civic|health/, "SOCIAL IMPACT ART DIRECTION: authentic human-centered documentary photography, empathetic expressions, relevant real-world setting, natural light, hopeful restrained palette, respectful non-staged atmosphere. Avoid sensationalism and medical misinformation."],
+    [/জন্মদিন|বিবাহ|বার্ষিকী|birthday|wedding|anniversary|ব্যক্তিগত/, "PERSONAL CELEBRATION ART DIRECTION: elegant celebratory photography, refined depth, tasteful light effects and a coherent palette matched to the occasion, graceful focal arrangement and premium finish. Avoid clutter and childish clip-art unless requested."],
+    [/ইউটিউব|ফেসবুক|ইনস্টাগ্রাম|ডিজিটাল|থাম্বনেইল|story|banner/, "DIGITAL EDITORIAL ART DIRECTION: high-impact focal subject, strong silhouette readability at phone size, deliberate contrast, dynamic but uncluttered framing, crisp detail and crop-safe composition."],
+    [/শিক্ষা|ভর্তি|পরীক্ষা|সেমিনার|প্রশিক্ষণ|education/, "EDUCATION ART DIRECTION: credible learning environment, books/lab/classroom or the actual requested learning subject, clear natural lighting, calm intelligent palette, structured depth and uncluttered visual hierarchy."]
+  ];
+  const matched = styles.find(([re]) => re.test(name + " " + category + " " + subject));
+  const hero = Math.min(70, Math.max(20, Number(settings.heroHeight) || 43));
+  const card = Math.min(98, Math.max(55, Number(settings.cardWidth) || 88));
+  const panel = Math.min(62, Math.max(38, Number(settings.panelWidth) || 49));
+  return base.concat(matched ? matched[1] : "CUSTOM ART DIRECTION: derive a distinctive visual language from the exact subject; choose a subject-appropriate palette, location, materials, light and camera angle instead of generic decoration.")
+    .concat(" Selected preset: " + (presetName || "সাধারণ পোস্টার") + ". Category: " + (presetCategory || "সাধারণ") + ". Image window height: " + hero + "%. Text card width: " + card + "%. Side panel width if applicable: " + panel + "%. Make the visual image crop and focal placement work with these dimensions.")
+    .join(" ");
+}
+
 function makeSystemInstruction(prompt = "", settings = {}) {
   const template = Number(settings.layoutTemplate ?? settings.template ?? 4);
   const side = settings.side === "right" ? "right" : "left";
@@ -88,7 +120,7 @@ function makeSystemInstruction(prompt = "", settings = {}) {
   const presetCategory = cleanString(settings.presetCategory, 40) || "সাধারণ";
   const heroHeight = Math.min(70, Math.max(20, Number(settings.heroHeight) || 43));
   const cardWidth = Math.min(98, Math.max(55, Number(settings.cardWidth) || 88));
-  const visualBrief = "Exact selected visual preset: " + presetName + ". Preset category: " + presetCategory + ". The background art direction MUST visually harmonize with this exact preset rather than using a generic background. Hero image window height: " + heroHeight + "%; text card width: " + cardWidth + "%. Match subject scale, camera angle, perspective, lighting, color palette, atmosphere, decorative motifs and negative space to the selected preset and the user's subject. Keep the subject positioned safely inside the image crop. The generated image is an image asset only, not a complete poster.";
+  const visualBrief = buildArtDirection(presetName, presetCategory, prompt, settings);
   const blankMode = prompt.includes("BLANK_POSTER_LAYOUT_V1") || template === 4;
   if (blankMode) return [
     "You are an expert visual poster art director. The user requests a BLANK POSTER BACKGROUND, not a finished poster.",
@@ -99,7 +131,8 @@ function makeSystemInstruction(prompt = "", settings = {}) {
     "Create image_prompt for ONE beautiful, realistic, topic-specific vertical editorial photograph/illustration ONLY. This is a subject asset, not a poster or layout. Show the main subject clearly, large, centered, with some breathing room around it, composed to crop into a narrow vertical image column. Use a visually rich, relevant environment and polished professional lighting.",
     "Absolutely no text, letters, typography, numbers, logos, borders, split panels, blank areas, poster layout, footer, watermark, graphic design panels or frames. The website itself will create the blank writing panel and footer and place this subject image in a separate right-side image window.",
     "The writing panel must contain absolutely no subject, photo, ornament, flower, lamp, texture, pattern, decorative object or visual clutter. Keep the footer empty and legible. Keep the right-side subject fully within its region and do not overlap the writing panel or footer.",
-    "Choose a new visual concept, palette, lighting and environment appropriate to the actual subject on every request. Do not reuse generic orange gradients. Use polished professional graphic-design composition, rich visual hierarchy, clean negative space and refined edge framing only around the outside perimeter.",
+    visualBrief,
+    "Choose a fresh visual concept, palette, lighting and environment appropriate to the actual subject. Keep the image asset clean and compatible with the blank template's image window.",
     "image_prompt must describe ONLY the subject photograph/illustration cropped into the image column. It must not describe the whole poster, panel, footer or layout. Explicitly forbid all text and typography.",
     "Required keys: pre,title,upl,big,msg,il,iv,ir,name,scene,layout,c1,c2,c3,size,image_prompt."
   ].join(" ");
