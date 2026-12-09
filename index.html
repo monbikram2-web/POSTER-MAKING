@@ -143,6 +143,8 @@ if(template!==0){
   if(template===3){
     var split=$('side').value==='left', panelW=W*(Math.max(38,Math.min(62,parseInt($('panelWidth').value,10)||49))/100), panelX=split?0:W-panelW;
     c.save();c.fillStyle=$('panelColor').value||'#fff8e9';c.fillRect(panelX,0,panelW,H);c.restore();
+    /* Isolate the subject half of the generated artwork and render it only in the image column. */
+    if(AI_BG){var imageX=split?panelW:0,imageW=W-panelW,sourceX=split?AI_BG.width/2:0,sourceW=AI_BG.width/2;c.save();c.beginPath();c.rect(imageX,0,imageW,H);c.clip();c.drawImage(AI_BG,sourceX,0,sourceW,AI_BG.height,imageX,0,imageW,H);c.restore();}
     var tx=panelX+panelW*.08, tw=panelW*.84, align='left';
     posterLine(v('pre'),tx,H*.13,tw,H*.08,H*.047,'#5b2112','#fff8e9',align);
     posterLine(v('title'),tx,H*.29,tw,H*.19,H*.105,tc,'#fff8e9',align);
