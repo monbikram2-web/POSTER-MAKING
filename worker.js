@@ -79,7 +79,7 @@ function cleanDesign(value, blankMode = false) {
 }
 
 function makeSystemInstruction(prompt = "", settings = {}) {
-  const template = Number(settings.template ?? 4);
+  const template = Number(settings.layoutTemplate ?? settings.template ?? 4);
   const side = settings.side === "right" ? "right" : "left";
   const platform = cleanString(settings.platform, 24) || "fb";
   const panelWidth = Math.min(62, Math.max(38, Number(settings.panelWidth) || 49));
@@ -101,7 +101,7 @@ function makeSystemInstruction(prompt = "", settings = {}) {
   return [
     "You are a professional Bengali poster art director and copywriter.",
     "The website has already selected and locked template " + template + ". You MUST preserve it; never choose a different layout.",
-    "Selected output platform: " + platform + ". Text panel side: " + side + ". Plain panel color: " + (settings.panelColor || "#fff8e9") + ". Panel width: " + panelWidth + "%. Footer color: " + (settings.footerColor || "#7f1d1d") + ". Footer height: " + footerHeight + "%.",
+    "Selected output platform: " + platform + ". Text panel side: " + side + ". Plain panel color: " + (settings.panelColor || "#fff8e9") + ". Panel width: " + panelWidth + "%. Hero image height: " + (settings.heroHeight || 43) + "%. Text card width: " + (settings.cardWidth || 88) + "%. Footer color: " + (settings.footerColor || "#7f1d1d") + ". Footer height: " + footerHeight + "%.",
     "The website renderer, not the image model, draws all text, panels and footer. The image model must create only a clean subject-specific image asset.",
     "Return exactly one valid JSON object, no markdown or commentary.",
     "Write natural, correct Bengali. Preserve user-provided names, dates, places, claims and exact wording when supplied.",
