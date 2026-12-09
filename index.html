@@ -132,9 +132,66 @@ function draw(){
 var PM={fb:[1080,1350],ig:[1080,1080],wa:[1080,1920],story:[1080,1920],yt:[1280,720],land:[1200,630]},pd=PM[$('platform').value]||DEFAULT_SIZE;if($('platform').value==='custom'){pd=[Math.max(320,Math.min(3000,parseInt($('customW').value,10)||1080)),Math.max(320,Math.min(4000,parseInt($('customH').value,10)||1350))]}var W=BASE?BASE.w:pd[0],H=BASE?BASE.h:pd[1];cv.width=W;cv.height=H;var c=cv.getContext('2d');
 if(BASE){c.drawImage(BASE.img,0,0,W,H);lay(c,W,H);return}
 if(AI_BG){var ar=Math.max(W/AI_BG.width,H/AI_BG.height),iw=AI_BG.width*ar,ih=AI_BG.height*ar;c.drawImage(AI_BG,(W-iw)/2,(H-ih)/2,iw,ih)}else scene(c,W,H,+$('sc').value===9?0:+$('sc').value);
-var selectedTemplate=+$('tpl').value,selectedOption=$('tpl').selectedOptions[0],template=selectedTemplate>8?+(selectedOption.dataset.base||8):selectedTemplate;var mid=$('lay').value==='1',x0=mid?70:W*.38,x1=W-(mid?70:48),w=x1-x0,cx=(x0+x1)/2,S=$('sl').value/100,col=$('c1').value,tc=$('c2').value,hc=$('c3').value,top=70,R,cy;
+var selectedTemplate=+$('tpl').value,selectedOption=$('tpl').selectedOptions[0],template=selectedTemplate;var mid=$('lay').value==='1',x0=mid?70:W*.38,x1=W-(mid?70:48),w=x1-x0,cx=(x0+x1)/2,S=$('sl').value/100,col=$('c1').value,tc=$('c2').value,hc=$('c3').value,top=70,R,cy;
 if(photo){if(mid){R=120;cy=top+R}else{R=Math.min(190,x0/2-20);cy=H*.55}var px=mid?W/2:x0/2;c.save();c.beginPath();c.arc(px,cy,R,0,7);c.clip();var k=Math.max(2*R/photo.width,2*R/photo.height);c.drawImage(photo,px-photo.width*k/2,cy-photo.height*k/2,photo.width*k,photo.height*k);c.restore();c.lineWidth=10;c.strokeStyle=G;c.beginPath();c.arc(px,cy,R,0,7);c.stroke();if(mid)top=cy+R+25}
-if(template!==0){
+if(template>=9&&template<=48){
+   // Forty genuinely separate poster compositions. Each preset owns its image window,
+   // text card geometry, crop mask, alignment and accent treatment.
+   var layouts=[
+    [0,0,.92,.43,.04,.48,.92,.45,'round','center','gold'],[.42,0,.58,1,.04,.08,.48,.84,'diagonal','left','cream'],
+    [0,.02,.58,.58,.36,.42,.60,.50,'circle','center','dark'],[.08,0,.84,.34,.08,.39,.84,.53,'arch','center','gold'],
+    [0,.52,1,.48,.08,.05,.84,.40,'diagonal2','left','cream'],[.48,0,.52,.78,.04,.12,.48,.70,'round','center','dark'],
+    [0,0,1,.30,.12,.38,.76,.54,'hex','center','gold'],[0,.12,.42,.76,.48,.08,.48,.82,'circle','center','cream'],
+    [.12,0,.76,.48,.06,.54,.88,.38,'round','center','dark'],[0,.60,1,.40,.08,.08,.84,.43,'arch','center','gold'],
+    [0,0,.64,.56,.42,.44,.54,.48,'diagonal','left','cream'],[.36,0,.64,.60,.06,.48,.48,.46,'diagonal2','right','dark'],
+    [0,.04,.50,.92,.52,.12,.42,.76,'round','center','gold'],[.08,0,.84,.42,.08,.48,.84,.43,'circle','center','cream'],
+    [0,.46,1,.54,.06,.06,.88,.34,'hex','center','dark'],[.50,0,.50,1,.04,.08,.42,.84,'arch','left','gold'],
+    [0,0,.72,.38,.34,.40,.60,.54,'diagonal','center','cream'],[.28,.05,.72,.90,.04,.10,.42,.80,'circle','center','dark'],
+    [0,.02,1,.52,.10,.58,.80,.34,'round','center','gold'],[0,.20,.36,.62,.42,.08,.52,.82,'diagonal2','left','cream'],
+    [.54,0,.46,.72,.06,.12,.46,.72,'hex','center','dark'],[0,0,.48,.72,.52,.12,.42,.72,'arch','center','gold'],
+    [0,.56,1,.44,.12,.06,.76,.42,'circle','center','cream'],[.10,0,.80,.30,.06,.38,.88,.54,'diagonal','center','dark'],
+    [0,.08,.62,.84,.48,.12,.46,.76,'round','left','gold'],[.38,.06,.62,.88,.06,.10,.44,.80,'diagonal2','right','cream'],
+    [0,0,1,.24,.08,.32,.84,.60,'hex','center','dark'],[0,.38,1,.62,.10,.04,.80,.30,'arch','center','gold'],
+    [.04,0,.92,.62,.08,.66,.84,.28,'circle','center','cream'],[0,.08,.44,.84,.48,.08,.46,.84,'diagonal','left','dark'],
+    [.58,0,.42,1,.06,.12,.50,.76,'round','center','gold'],[0,0,.56,.46,.40,.48,.54,.46,'hex','center','cream'],
+    [0,.48,1,.52,.14,.06,.72,.38,'diagonal2','center','dark'],[.18,0,.82,.40,.06,.48,.88,.44,'arch','center','gold'],
+    [0,.02,.82,.58,.52,.50,.42,.44,'circle','center','cream'],[.44,.04,.56,.92,.06,.08,.40,.82,'diagonal','right','dark'],
+    [0,.62,1,.38,.06,.06,.88,.48,'round','center','gold'],[0,0,.38,1,.42,.08,.52,.84,'hex','center','cream'],
+    [.06,0,.88,.50,.06,.54,.88,.38,'arch','center','dark'],[0,.28,1,.72,.10,.04,.80,.34,'diagonal2','center','gold']
+   ];
+   var L=layouts[template-9],ix=W*L[0],iy=H*L[1],iw=W*L[2],ih=H*L[3],tx=W*L[4],ty=H*L[5],tw=W*L[6],th=H*L[7],shape=L[8],align=L[9],accent=L[10];
+   var paper=accent==='dark'?'#19151b':accent==='gold'?'#fff3d3':'#fffaf2',ink=accent==='dark'?'#fff5e5':accent==='gold'?'#54231b':'#29232a';
+   c.fillStyle=paper;c.fillRect(0,0,W,H);
+   c.save();c.beginPath();
+   if(shape==='circle'){c.ellipse(ix+iw/2,iy+ih/2,iw*.49,ih*.49,0,0,Math.PI*2)}
+   else if(shape==='arch'){c.moveTo(ix,iy+ih);c.lineTo(ix,iy+iw*.22);c.quadraticCurveTo(ix+iw*.5,iy-ih*.12,ix+iw*.78,iy+iw*.22);c.lineTo(ix+iw,iy+ih);c.closePath()}
+   else if(shape==='hex'){c.moveTo(ix+iw*.18,iy);c.lineTo(ix+iw*.82,iy);c.lineTo(ix+iw,iy+ih*.5);c.lineTo(ix+iw*.82,iy+ih);c.lineTo(ix+iw*.18,iy+ih);c.lineTo(ix,iy+ih*.5);c.closePath()}
+   else if(shape==='diagonal'){c.moveTo(ix,iy);c.lineTo(ix+iw,iy);c.lineTo(ix+iw*.78,iy+ih);c.lineTo(ix,iy+ih);c.closePath()}
+   else if(shape==='diagonal2'){c.moveTo(ix+iw*.22,iy);c.lineTo(ix+iw,iy);c.lineTo(ix+iw,iy+ih);c.lineTo(ix,iy+ih);c.closePath()}
+   else{rr(c,ix,iy,iw,ih,shape==='round'?Math.min(W,H)*.055:0)}
+   c.clip();
+   if(AI_BG){var sc=Math.max(iw/AI_BG.width,ih/AI_BG.height),dw=AI_BG.width*sc,dh=AI_BG.height*sc;c.drawImage(AI_BG,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh)}
+   else{var grad=c.createLinearGradient(ix,iy,ix+iw,iy+ih);grad.addColorStop(0,'#7b2035');grad.addColorStop(1,'#d99a45');c.fillStyle=grad;c.fillRect(ix,iy,iw,ih)}
+   c.restore();
+   c.save();c.shadowColor='rgba(0,0,0,.18)';c.shadowBlur=22;c.shadowOffsetY=8;
+   if(accent==='dark'){c.fillStyle='#29232a'}else{c.fillStyle=accent==='gold'?'#fffaf0':'#ffffff'}
+   rr(c,tx,ty,tw,th,Math.min(W,H)*.025);c.fill();c.restore();
+   c.strokeStyle=accent==='gold'?'#b88a3b':accent==='dark'?'#c7a45c':'#ded5c8';c.lineWidth=Math.max(2,W*.002);rr(c,tx,ty,tw,th,Math.min(W,H)*.025);c.stroke();
+   var title=v('title'),big=v('big'),msg=v('msg'),pre=v('pre'),upl=v('upl'),info=[v('il'),v('iv'),v('ir')].filter(Boolean).join('  •  ');
+   var cx2=tx+tw/2,baseY=ty+th*.18,txtX=align==='left'?tx+tw*.09:cx2,txtW=tw*.82;
+   if(pre)T(c,pre,txtX,baseY,txtW,th*.10,H*.038,'700',2,ink,'');
+   if(title)T(c,title,txtX,ty+th*.36,txtW,th*.30,H*.105,'900',3,accent==='gold'?'#a52332':ink,'');
+   if(upl)T(c,upl,txtX,ty+th*.55,txtW,th*.10,H*.035,'700',2,ink,'');
+   if(big)T(c,big,txtX,ty+th*.69,txtW,th*.24,H*.064,'800',3,accent==='gold'?'#9e2735':ink,'');
+   if(msg)T(c,msg,txtX,ty+th*.84,txtW,th*.25,H*.036,'500',4,ink,'');
+   if(info)T(c,info,W/2,H*.96,W*.88,H*.07,H*.028,'700',2,ink,'');
+   if(v('name'))T(c,v('name'),W/2,H*.91,W*.82,H*.07,H*.030,'700',2,ink,'');
+   // Distinct accent marks are part of the preset's visual identity.
+   c.fillStyle=accent==='gold'?'#b88a3b':accent==='dark'?'#d8b46a':'#a52b3b';
+   c.fillRect(tx+tw*.08,ty+th*.07,tw*.18,Math.max(5,H*.006));
+   lay(c,W,H);return;
+ }
+ if(template!==0){
   var pad=W*.075, center=W/2, dark=template===2?'#160d16':'#3b1010';
   function posterLine(txt,x,y,maxW,maxH,font,fill,stroke,align){
     if(!txt)return;
