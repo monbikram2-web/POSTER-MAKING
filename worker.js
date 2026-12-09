@@ -110,7 +110,7 @@ async function makeImage(env, prompt) {
     return btoa(binary);
   }
   if (typeof bytes === "string" && bytes.length > 100) {
-    return bytes.replace(/^data:image\\/[^;]+;base64,/, "");
+    return bytes.startsWith("data:image/") && bytes.includes(",") ? bytes.slice(bytes.indexOf(",") + 1) : bytes;
   }
   throw new Error("The image model returned no usable image bytes.");
 }
