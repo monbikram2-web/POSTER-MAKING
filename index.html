@@ -242,7 +242,7 @@ if(template!==0){
     var eventMode=template===8,heroRatio=(selectedTemplate>8?Math.max(20,Math.min(70,parseInt(selectedOption.dataset.hero,10)||$('heroHeight').value)):+$('heroHeight').value)/100,cardRatio=(selectedTemplate>8?Math.max(55,Math.min(98,parseInt(selectedOption.dataset.card,10)||$('cardWidth').value)):+$('cardWidth').value)/100,foot=H*(Math.max(8,Math.min(22,parseInt($('footerHeight').value,10)||12))/100),body=H-foot;
     var panelColor=$('panelColor').value||'#fff8e9',footerColor=$('footerColor').value||'#7f1d1d';
     var imageRect,textRect;
-    if(template===5){imageRect={x:0,y:0,w:W*.46,h:body};textRect={x:W*.51,y:body*.045,w:W*.44,h:body*.91}}
+    if(template===5){var splitW=W*(Math.max(38,Math.min(62,+$('panelWidth').value||46))/100);imageRect={x:0,y:0,w:W-splitW,h:body};textRect={x:W-splitW+W*.015,y:body*.045,w:splitW-W*.03,h:body*.91}}
     else if(template===6){imageRect={x:0,y:0,w:W,h:body*.46};textRect={x:W*.07,y:body*.49,w:W*.86,h:body*.48}}
     else if(template===7){imageRect={x:0,y:0,w:W,h:body*.38};textRect={x:W*.07,y:body*.41,w:W*.86,h:body*.57}}
     else{imageRect={x:0,y:0,w:W,h:body*.43};textRect={x:W*.065,y:body*.46,w:W*.87,h:body*.51}}
@@ -301,7 +301,8 @@ if(k==='nl'){P(c,cx-w*.22,y,w*.44,h);T(c,'শুভেচ্ছান্তে',
 if(k==='name'){B(c,x0,y,w,h,col,1);T(c,v('name'),cx,m,w-h*1.4,h-26,h*.62*S,'700',1,tc,null)}
 y+=h+gp});lay(c,W,H)}
 function updateCustom(){ $('customDims').style.display=$('platform').value==='custom'?'block':'none';draw() } $('platform').onchange=updateCustom;['tpl','sc','lay','side','customW','customH','panelColor','panelWidth','footerColor','footerHeight','heroHeight','cardWidth','c1','c2','c3','sl','lf','lweight','lstyle','lalign','lstroke','lstrokew'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
-function st(t){$('st').textContent=t}\n$('heroHeight').oninput=function(){ $('heroHeightVal').textContent=this.value+'%';draw() };$('cardWidth').oninput=function(){ $('cardWidthVal').textContent=this.value+'%';draw() };
+function st(t){$('st').textContent=t}
+$('heroHeight').oninput=function(){ $('heroHeightVal').textContent=this.value+'%';draw() };$('cardWidth').oninput=function(){ $('cardWidthVal').textContent=this.value+'%';draw() };
 function parse(t){
 var raw=String(t==null?'':t).trim();
 raw=raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
