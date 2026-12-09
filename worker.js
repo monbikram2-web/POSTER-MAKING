@@ -28,10 +28,32 @@ function extractJson(text) {
   const raw = String(text || "").trim()
     .replace(/^\`\`\`(?:json)?\s*/i, "")
     .replace(/\s*\`\`\`$/, "");
-  try { return JSON.parse(raw); } catch {}
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start >= 0 && end > start) return JSON.parse(raw.slice(start, end + 1));
+  try {
+    const value = JSON.parse(raw);
+    if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  } catch {}
+  // Find the first complete JSON object, ignoring braces inside quoted strings.
+  for (let start = raw.indexOf("{"); start >= 0; start = raw.indexOf("{", start + 1)) {
+    let depth = 0, inString = false, escaped = false;
+    for (let i = start; i < raw.length; i++) {
+      const ch = raw[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === "\\\\") escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) {
+        try {
+          const value = JSON.parse(raw.slice(start, i + 1));
+          if (value && typeof value === "object" && !Array.isArray(value)) return value;
+        } catch {}
+        break;
+      }
+    }
+  }
   throw new Error("The text model did not return valid JSON.");
 }
 
@@ -84,7 +106,25 @@ async function makeDesign(env, prompt) {
     max_tokens: 900,
     temperature: 0.45
   });
-  const parsed = extractJson(readText(result));
+  let parsed;
+  try {
+    parsed = extractJson(readText(result));
+  } catch (firstError) {
+    // One repair attempt: ask the same text model to return a strict JSON object.
+    const retry = await env.AI.run(TEXT_MODEL, {
+      messages: [
+        { role: "system", content: instruction + " CRITICAL: output must start with { and end with }. Do not include markdown, commentary, or code fences." },
+        { role: "user", content: prompt + "\\n\\nYour previous response was not valid JSON. Return the complete poster design again as one valid JSON object with every required key. Do not omit keys." }
+      ],
+      max_tokens: 1100,
+      temperature: 0.1
+    });
+    try {
+      parsed = extractJson(readText(retry));
+    } catch {
+      throw new Error("The text model returned invalid JSON twice. Please try the edit again.");
+    }
+  }
   const design = cleanDesign(parsed);
   const imagePrompt = cleanString(parsed.image_prompt, 1800);
   if (!design.title && !design.big) {
