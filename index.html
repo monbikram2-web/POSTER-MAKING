@@ -27,6 +27,7 @@ button.o{background:transparent;color:var(--ac)}
 #st{margin-top:8px;color:var(--mut);min-height:1.4em}
 .cvw{text-align:center}canvas{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--bd)}
 img#out{display:none;max-width:100%;border-radius:10px;margin-top:8px}
+.pv{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px}.pv canvas{max-height:40vh;width:auto;max-width:100%}.pv .btns{margin-top:8px;justify-content:center}
 small{color:var(--mut)}
 </style>
 </head>
@@ -34,17 +35,23 @@ small{color:var(--mut)}
 <main>
 <h1>🎨 পোস্টার বানাও</h1>
 <p class="s">নিচের ঘরগুলোতে লিখে নিজের পোস্টার সাজান।</p>
+<div class="box pv"><div class="cvw"><canvas id="cv" width="1080" height="1080"></canvas></div>
+<div class="btns"><button class="o" id="mvb">✋ সরানোর মোড: বন্ধ</button><button id="dl">⬇️ সংরক্ষণ</button></div></div>
+<button class="o" id="cfg" style="margin-bottom:10px">⚙️ এআই সেটিং</button>
 <div class="box">
 <label for="tp">১. কী নিয়ে পোস্টার?</label>
 <input type="text" id="tp" placeholder="যেমন: ছট পূজার শুভেচ্ছা, বা বন্ধুর জন্মদিন">
 <div class="btns"><button id="gen">✨ এআই দিয়ে পোস্টার বানাও</button><button class="o" id="bp">✅ বাংলা বানান যাচাই</button></div>
+<label for="rv">২. পছন্দ না হলে বলুন কী বদলাবেন</label>
+<input type="text" id="rv" placeholder="যেমন: রং আরও উজ্জ্বল করো, বার্তা ছোট করো, পিছনে চাঁদ দাও">
+<div class="btns"><button id="rg">✏️ বদলে দাও</button><button class="o" id="un">↩️ আগেরটা ফেরান</button></div>
 <div id="st"></div>
-<small>এআই বোতাম প্রথমবার চাপলে অনুমতি চাইবে। আলাদা টাকা বা API কী লাগে না। তারিখ ও তথ্য নিজে মিলিয়ে নেবেন।</small>
+<small>তারিখ ও তথ্য নিজে মিলিয়ে নেবেন। এআই-এর লেখা পোস্ট করার আগে একবার পড়ে নিন।</small>
 </div>
 <div class="box">
-<b>২. নিজে বদলান</b><br><small>কোনো ঘর ফাঁকা রাখলে পোস্টারে সেই অংশ থাকবে না।</small>
+<b>৩. নিজে হাতে বদলান</b><br><small>কোনো ঘর ফাঁকা রাখলে পোস্টারে সেই অংশ থাকবে না।</small>
 <div id="fs"></div>
-<label for="ph">ছবি যোগ করুন (ইচ্ছে হলে)</label>
+<label for="ph">নিজের ছবি যোগ করুন (ইচ্ছে হলে; মাপ ও জায়গা ঠিক করার অংশ নিচে "৪"-এ)</label>
 <input type="file" id="ph" accept="image/*">
 <div class="row">
 <div><label for="sc">পিছনের ছবি</label><select id="sc"></select></div>
@@ -59,11 +66,24 @@ small{color:var(--mut)}
 <label for="sl">লেখার আকার</label><input type="range" id="sl" min="70" max="115" value="100">
 </div>
 <div class="box">
-<div class="cvw"><canvas id="cv" width="1080" height="1080"></canvas></div>
-<div class="btns"><button id="dl">⬇️ ছবি হিসেবে সংরক্ষণ</button></div>
-<small id="hint"></small>
-<img id="out" alt="পোস্টার">
+<b>৪. ছবির মাপ ও জায়গা ঠিক করুন</b><br><small>ওপরের পোস্টারে ছবি দেখে এখানকার স্লাইডার দিয়ে মাপ ও জায়গা ঠিক করুন। অথবা ওপরের "সরানোর মোড" চালু করে আঙুলে টেনে সরান, দুই আঙুলে চিমটি কেটে ছোট-বড় করুন। অন্যের বানানো পোস্টার বদলাতে চাইলে নিচে "পুরনো পোস্টার" আপলোড করুন।</small>
+<label for="bf">পুরনো পোস্টার (ইচ্ছে হলে)</label>
+<input type="file" id="bf" accept="image/*">
+<div class="btns"><button class="o" id="bc">পুরনো পোস্টার সরান</button></div>
+<label for="nf">ছবি যোগ করুন (যতগুলো খুশি)</label>
+<input type="file" id="nf" accept="image/*">
+<div class="btns"><button class="o" id="ab">➕ ঢাকার বাক্স (পুরনো লেখা ঢাকতে)</button></div>
+<label for="ly">কোনটা ঠিক করছেন</label>
+<div class="row"><div><select id="ly"></select></div><div style="flex:0"><button class="o" id="ld">🗑️ মুছুন</button></div></div>
+<div id="sl2"></div>
+<div class="row">
+<div><label for="ls">আকৃতি</label><select id="ls"><option value="c">গোল</option><option value="r">গোল-কোণা চৌকো</option><option value="s">চৌকো</option></select></div>
+<div><label for="lc">কিনারা বা বাক্সের রং</label><input type="color" id="lc" value="#ffffff"></div>
 </div>
+<label for="lt">বাক্সের লেখা</label><input type="text" id="lt">
+<label for="ltc">বাক্সের লেখার রং</label><input type="color" id="ltc" value="#ffffff">
+</div>
+<div class="box"><small id="hint"></small><img id="out" alt="পোস্টার"></div>
 </main>
 <script>
 (function(){
@@ -97,7 +117,8 @@ function P(c,x,y,w,h){c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=10;r
 function T(c,t,cx,cy,w,h,mf,wt,ml,fill,st){var fs,l=[];for(fs=mf;fs>=16;fs-=2){c.font=wt+' '+fs+'px '+FF;l=wrap(c,t,w);if(l.length<=ml&&l.length*fs*1.32<=h)break}var lh=fs*1.32,y0=cy-(l.length-1)*lh/2;c.textAlign='center';c.textBaseline='middle';l.forEach(function(s,i){if(st){c.lineJoin='round';c.lineWidth=fs*.14;c.strokeStyle=st;c.strokeText(s,cx,y0+i*lh)}c.fillStyle=fill;c.fillText(s,cx,y0+i*lh)})}
 function v(k){return $('f_'+k).value.trim()}
 function draw(){
-var z=SZ[+$('size').value],W=z[0],H=z[1];cv.width=W;cv.height=H;var c=cv.getContext('2d');
+var z=SZ[+$('size').value],W=BASE?BASE.w:z[0],H=BASE?BASE.h:z[1];cv.width=W;cv.height=H;var c=cv.getContext('2d');
+if(BASE){c.drawImage(BASE.img,0,0,W,H);lay(c,W,H);return}
 scene(c,W,H,+$('sc').value);
 var mid=$('lay').value==='1',x0=mid?70:W*.38,x1=W-(mid?70:48),w=x1-x0,cx=(x0+x1)/2,S=$('sl').value/100,col=$('c1').value,tc=$('c2').value,hc=$('c3').value,top=70,R,cy;
 if(photo){if(mid){R=120;cy=top+R}else{R=Math.min(190,x0/2-20);cy=H*.55}var px=mid?W/2:x0/2;c.save();c.beginPath();c.arc(px,cy,R,0,7);c.clip();var k=Math.max(2*R/photo.width,2*R/photo.height);c.drawImage(photo,px-photo.width*k/2,cy-photo.height*k/2,photo.width*k,photo.height*k);c.restore();c.lineWidth=10;c.strokeStyle=G;c.beginPath();c.arc(px,cy,R,0,7);c.stroke();if(mid)top=cy+R+25}
@@ -117,20 +138,59 @@ if(ir&&L){c.strokeStyle='#555';c.lineWidth=2;c.beginPath();c.moveTo(x0+lw,y+h*.1
 if(ir)T(c,ir,(ir&&L)?x0+lw+(w-lw)/2:cx,y+h/2,((ir&&L)?w-lw:w)-30,h-24,h*.3*S,'700',2,'#1d3a8a',null)}
 if(k==='nl'){P(c,cx-w*.22,y,w*.44,h);T(c,'শুভেচ্ছান্তে',cx,m,w*.4,h-8,h*.62*S,'700',1,col,null)}
 if(k==='name'){B(c,x0,y,w,h,col,1);T(c,v('name'),cx,m,w-h*1.4,h-26,h*.62*S,'700',1,tc,null)}
-y+=h+gp})}
+y+=h+gp});lay(c,W,H)}
 ['sc','lay','size','c1','c2','c3','sl'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
-$('ph').onchange=function(){var f=this.files[0];if(!f){photo=null;draw();return}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){photo=im;draw()};im.src=rd.result};rd.readAsDataURL(f)};
 function st(t){$('st').textContent=t}
 function parse(t){return JSON.parse(String(t).match(/\{[\s\S]*\}/)[0])}
-var AI_URL='';if(!AI_URL)document.querySelector('.box').style.display='none';async function useS(){if(!AI_URL)return null;return async function(q){var r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q})});if(!r.ok)throw new Error('ai');var d=await r.json();return{text:d.text}}}
+var AI_URL='';try{AI_URL=localStorage.getItem('ai_url')||''}catch(e){}document.querySelector('.box').style.display=AI_URL?'':'none';$('cfg').onclick=function(){var u=prompt('এআই-এর ঠিকানা (Worker URL) বসান। ফাঁকা রাখলে এআই বন্ধ থাকবে:',AI_URL);if(u!==null){try{localStorage.setItem('ai_url',u.trim())}catch(e){}location.reload()}};async function useS(){if(!AI_URL)return null;return async function(q){var r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q})});if(!r.ok)throw new Error('ai');var d=await r.json();return{text:d.text}}}
 async function ask(q,busy){var s=await useS();if(!s){st('এআই সহায়তা এখানে চালু নেই। নিজে লিখে নিন।');return null}st(busy);try{var r=await s(q,{cache:false});return parse(r.text)}catch(e){st(e&&e.code==='not_granted'?'অনুমতি দেওয়া হয়নি।':'এখন হলো না, একটু পরে আবার চেষ্টা করুন।');return null}}
-$('gen').onclick=async function(){var tp=$('tp').value.trim();if(!tp){st('আগে বিষয়টা লিখুন।');return}
-var q='তুমি বাংলা পোস্টার ডিজাইনার ও কপিরাইটার। বিষয়: '+tp+'। আজকের তারিখ: '+new Date().toLocaleDateString('en-IN')+'। মান্য চলিত বাংলায় (বানান ও ব্যাকরণ নিখুঁত) JSON পূরণ করো। pre: শিরোনামের আগে ছোট শব্দ (যেমন পবিত্র, শুভ), না লাগলে ফাঁকা। title: মূল শিরোনাম (২ থেকে ৪ শব্দ)। upl: যোগসূত্র, যেমন উপলক্ষে। big: বড় অভিনন্দন লাইন (৪ থেকে ৬ শব্দ)। msg: ১-২ বাক্যের উষ্ণ বার্তা (সর্বোচ্চ ২৫ শব্দ)। il, iv, ir: তারিখ বা সময়ের তথ্য; নিশ্চিত না জানলে ফাঁকা রাখবে, অনুমান করে লিখবে না। scene: সংখ্যা বসাও (0 সূর্য ও নদী, 1 প্রদীপ ও আলো, 2 কাশফুল শারদীয়া, 3 ঈদের চাঁদ, 4 বড়দিন, 5 জাতীয় পতাকা, 6 জন্মদিন, 7 পদ্ম বিদ্যা, 8 ফুল সাধারণ)। শুধু JSON দাও: {"pre":"","title":"","upl":"","big":"","msg":"","il":"","iv":"","ir":"","scene":0}';
-var j=await ask(q,'পোস্টার সাজানো হচ্ছে...');if(!j)return;['pre','title','upl','big','msg','il','iv','ir'].forEach(function(k){$('f_'+k).value=j[k]||''});if(j.scene>=0&&j.scene<SC.length)$('sc').value=j.scene;draw();st('হয়েছে। তারিখ মিলিয়ে নিন, বাকি যা ইচ্ছে বদলান।')};
+var prev=null,TX=['pre','title','upl','big','msg','il','iv','ir'];
+function cur(){var o={};TX.forEach(function(k){o[k]=v(k)});o.scene=+$('sc').value;o.layout=+$('lay').value;o.c1=$('c1').value;o.c2=$('c2').value;o.c3=$('c3').value;o.size=+$('sl').value;return o}
+function put(j){TX.forEach(function(k){if(typeof j[k]==='string')$('f_'+k).value=j[k]});if(j.scene>=0&&j.scene<SC.length)$('sc').value=j.scene;if(j.layout===0||j.layout===1)$('lay').value=j.layout;['c1','c2','c3'].forEach(function(k){if(/^#[0-9a-fA-F]{6}$/.test(j[k]||''))$(k).value=j[k]});if(j.size>=70&&j.size<=115)$('sl').value=j.size}
+async function run(ins,busy,done){var o=cur();var q='তুমি বাংলা পোস্টার ডিজাইনার ও কপিরাইটার। আজকের তারিখ: '+new Date().toLocaleDateString('en-IN')+'। মান্য চলিত বাংলায় (বানান ও ব্যাকরণ নিখুঁত) লিখবে। কী-এর অর্থ: pre শিরোনামের আগে ছোট শব্দ (যেমন পবিত্র), না লাগলে ফাঁকা; title মূল শিরোনাম (২ থেকে ৪ শব্দ); upl যোগসূত্র, যেমন উপলক্ষে; big বড় অভিনন্দন লাইন (৪ থেকে ৬ শব্দ); msg ১-২ বাক্যের বার্তা (সর্বোচ্চ ২৫ শব্দ); il, iv, ir তারিখ বা সময়ের তথ্য, নিশ্চিত না জানলে ফাঁকা রাখবে, অনুমান করবে না; scene পিছনের ছবির সংখ্যা (0 সূর্য ও নদী, 1 প্রদীপ ও আলো, 2 কাশফুল শারদীয়া, 3 ঈদের চাঁদ, 4 বড়দিন, 5 জাতীয় পতাকা, 6 জন্মদিন, 7 পদ্ম বিদ্যা, 8 ফুল সাধারণ); layout 0 লেখা ডানে, 1 লেখা মাঝে; c1 বাক্সের গাঢ় রং (hex), c2 c1-এর ওপর শিরোনামের উজ্জ্বল রং (hex), c3 বড় লাইনের গাঢ় রং (hex); size লেখার আকার ৭০ থেকে ১১৫। '+ins+' শুধু JSON দাও, একই কী-সহ। বর্তমান অবস্থা: '+JSON.stringify(o);var j=await ask(q,busy);if(!j)return;prev=o;put(j);draw();st(done)}
+$('gen').onclick=function(){var tp=$('tp').value.trim();if(!tp){st('আগে বিষয়টা লিখুন।');return}run('নতুন পোস্টার বানাও। বিষয়: '+tp+'। বর্তমান অবস্থা উপেক্ষা করে সব ঘর নতুন করে পূরণ করো, বিষয়ের সঙ্গে মানানসই scene ও রং বেছে নাও।','পোস্টার সাজানো হচ্ছে...','হয়েছে। তারিখ মিলিয়ে নিন, পছন্দ না হলে বদলাতে বলুন বা নিজে ঠিক করুন।')};
+$('rg').onclick=function(){var t=$('rv').value.trim();if(!t){st('কী বদলাবেন লিখুন।');return}run('বর্তমান পোস্টার বদলানোর অনুরোধ: "'+t+'"। শুধু অনুরোধ করা অংশ বদলাও, বাকি সব অক্ষরে অক্ষরে একই রাখো।','বদলানো হচ্ছে...','বদলানো হয়েছে। পছন্দ না হলে "আগেরটা ফেরান" চাপুন।')};
+$('un').onclick=function(){if(prev){var p=prev;prev=cur();put(p);draw();st('আগের অবস্থায় ফেরানো হয়েছে।')}else st('ফেরানোর মতো কিছু নেই।')};
 $('bp').onclick=async function(){var ks=['pre','title','upl','big','msg','il','iv','ir','name'],o={};ks.forEach(function(k){o[k]=v(k)});
 var q='তুমি বাংলা ভাষার দক্ষ সম্পাদক। নিচের JSON-এর প্রতিটি মান শুদ্ধ মান্য বাংলায় (বানান, ব্যাকরণ, যতিচিহ্ন) ঠিক করো। অর্থ, সংখ্যা, তারিখ ও নাম বদলাবে না। একই কী-সহ শুধু JSON ফেরত দাও, সঙ্গে "notes" কী-তে সংক্ষেপে বাংলায় কী বদলালে (কিছু না বদলালে: সব ঠিক আছে)।\n'+JSON.stringify(o);
 var j=await ask(q,'যাচাই হচ্ছে...');if(!j)return;ks.forEach(function(k){if(typeof j[k]==='string')$('f_'+k).value=j[k]});draw();st(j.notes||'যাচাই শেষ।')};
-$('dl').onclick=function(){cv.toBlob(function(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='poster.png';document.body.appendChild(a);a.click();a.remove();var img=$('out');img.src=u;img.style.display='block';$('hint').textContent='সংরক্ষণ না হলে নিচের ছবিতে চেপে ধরে "ছবি সংরক্ষণ" বেছে নিন।'},'image/png')};
+var BASE=null,LY=[],AC=-1,GUIDE=true,drag=null,MAP={lw:'w',lh:'h',cx:'cx',cy:'cy',lz:'z',px:'px',py:'py',lb:'bw'};
+function shp(c,t,x,y,w,h){c.beginPath();if(t==='c')c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);else if(t==='r')rr(c,x,y,w,h,Math.min(w,h)*.12);else c.rect(x,y,w,h)}
+function lay(c,W,H){LY.forEach(function(L){var w=L.w*W/100,h=L.h*W/100,x=L.cx*W/100-w/2,y=L.cy*H/100-h/2;c.save();
+if(L.t==='p'){shp(c,L.s,x,y,w,h);c.clip();var k=Math.max(w/L.img.width,h/L.img.height)*L.z,iw=L.img.width*k,ih=L.img.height*k;c.drawImage(L.img,x+w/2-iw/2+L.px*w/100,y+h/2-ih/2+L.py*h/100,iw,ih);c.restore();c.save();if(L.bw>0){shp(c,L.s,x,y,w,h);c.lineWidth=L.bw;c.strokeStyle=L.c;c.stroke()}}
+else{rr(c,x,y,w,h,Math.min(w,h)*.18);c.fillStyle=L.c;c.fill();T(c,L.txt,x+w/2,y+h/2,w-20,h-10,h*.6,'700',2,L.tc,null)}
+c.restore()});
+if(GUIDE&&LY[AC]){var L2=LY[AC],w2=L2.w*W/100,h2=L2.h*W/100;c.save();c.setLineDash([14,10]);c.lineWidth=4;c.strokeStyle='#00e5ff';c.strokeRect(L2.cx*W/100-w2/2,L2.cy*H/100-h2/2,w2,h2);c.restore()}}
+function names(){$('ly').textContent='';LY.forEach(function(L,i){var e=document.createElement('option');e.value=i;e.textContent=(L.t==='p'?'ছবি ':'বাক্স ')+(i+1);$('ly').appendChild(e)});if(AC>=0)$('ly').value=AC}
+function sync(){names();var L=LY[AC];if(!L)return;for(var k in MAP)$(k).value=k==='lz'?L.z*100:L[MAP[k]];$('ls').value=L.s;$('lc').value=L.c;$('lt').value=L.txt||'';$('ltc').value=L.tc||'#ffffff'}
+[['lw','চওড়া',5,100],['lh','লম্বা',3,100],['cx','ডানে-বাঁয়ে সরান',0,100],['cy','ওপর-নিচে সরান',0,100],['lz','ছবির জুম',100,400],['px','ছবির ভেতরে ডানে-বাঁয়ে',-50,50],['py','ছবির ভেতরে ওপর-নিচে',-50,50],['lb','কিনারার মোটা',0,30]].forEach(function(a){var l=document.createElement('label'),e=document.createElement('input');l.textContent=a[1];l.htmlFor=a[0];e.type='range';e.id=a[0];e.min=a[2];e.max=a[3];e.value=a[2];e.oninput=function(){var L=LY[AC];if(!L)return;L[MAP[a[0]]]=a[0]==='lz'?e.value/100:+e.value;draw()};$('sl2').appendChild(l);$('sl2').appendChild(e)});
+$('ls').onchange=function(){if(LY[AC]){LY[AC].s=this.value;draw()}};
+$('lc').oninput=function(){if(LY[AC]){LY[AC].c=this.value;draw()}};
+$('lt').oninput=function(){if(LY[AC]){LY[AC].txt=this.value;draw()}};
+$('ltc').oninput=function(){if(LY[AC]){LY[AC].tc=this.value;draw()}};
+$('ly').onchange=function(){AC=+this.value;sync();draw()};
+$('ld').onclick=function(){if(AC>=0){LY.splice(AC,1);AC=LY.length?0:-1;sync();draw()}};
+$('ab').onclick=function(){LY.push({t:'b',cx:50,cy:50,w:40,h:10,s:'r',z:1,px:0,py:0,bw:0,c:'#8a0f1a',txt:'নতুন লেখা',tc:'#ffffff'});AC=LY.length-1;sync();draw()};
+function rd(inp,cb){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){cb(im)};im.src=r.result};r.readAsDataURL(f);inp.value=''}
+function addP(im){var g=!BASE;LY.push({t:'p',img:im,cx:g&&$('lay').value==='0'?19:50,cy:g?55:50,w:30,h:30,s:'c',z:1,px:0,py:0,bw:8,c:'#ffffff'});AC=LY.length-1;sync();draw()}
+$('nf').onchange=function(){rd(this,addP)};
+$('ph').onchange=function(){rd(this,addP)};
+$('bf').onchange=function(){rd(this,function(im){var k=Math.min(1,1600/Math.max(im.width,im.height));BASE={img:im,w:Math.round(im.width*k),h:Math.round(im.height*k)};draw()})};
+$('bc').onclick=function(){BASE=null;draw()};
+var MV=false;$('mvb').onclick=function(){MV=!MV;cv.style.touchAction=MV?'none':'';this.textContent=MV?'✋ সরানোর মোড: চালু':'✋ সরানোর মোড: বন্ধ';this.className=MV?'':'o'};
+var PT={},pinch=null;
+function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+function pd(){var k=Object.keys(PT);return Math.hypot(PT[k[0]][0]-PT[k[1]][0],PT[k[0]][1]-PT[k[1]][1])}
+function cl(n,a,b){return Math.max(a,Math.min(b,n))}
+cv.onpointerdown=function(e){if(!MV)return;var p=pos(e),W=cv.width,H=cv.height;PT[e.pointerId]=p;cv.setPointerCapture(e.pointerId);var n=Object.keys(PT).length,L=LY[AC];
+if(n===2&&L){pinch={d:pd(),w:L.w,h:L.h};drag=null;return}
+for(var i=LY.length-1;i>=0;i--){var M=LY[i],w=M.w*W/100,h=M.h*W/100,x=M.cx*W/100-w/2,y=M.cy*H/100-h/2;if(p[0]>=x&&p[0]<=x+w&&p[1]>=y&&p[1]<=y+h){AC=i;sync();break}}
+L=LY[AC];if(L){drag={sx:p[0],sy:p[1],cx:L.cx,cy:L.cy}}draw()};
+cv.onpointermove=function(e){if(!MV||!PT[e.pointerId])return;PT[e.pointerId]=pos(e);var L=LY[AC];if(!L)return;
+if(pinch&&Object.keys(PT).length===2){var k=pd()/pinch.d;L.w=cl(pinch.w*k,3,100);L.h=cl(pinch.h*k,3,100);$('lw').value=L.w;$('lh').value=L.h;draw();return}
+if(drag){var p=PT[e.pointerId];L.cx=cl(drag.cx+(p[0]-drag.sx)*100/cv.width,0,100);L.cy=cl(drag.cy+(p[1]-drag.sy)*100/cv.height,0,100);$('cx').value=L.cx;$('cy').value=L.cy;draw()}};
+cv.onpointerup=cv.onpointercancel=function(e){delete PT[e.pointerId];pinch=null;drag=null};
+$('dl').onclick=function(){GUIDE=false;draw();cv.toBlob(function(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='poster.png';document.body.appendChild(a);a.click();a.remove();var img=$('out');img.src=u;img.style.display='block';$('hint').textContent='সংরক্ষণ না হলে নিচের ছবিতে চেপে ধরে "ছবি সংরক্ষণ" বেছে নিন।'},'image/png');GUIDE=true;draw()};
 draw();
 if(document.fonts){Promise.all([document.fonts.load('700 60px "Hind Siliguri"','অআক'),document.fonts.load('500 40px "Hind Siliguri"','অআক')]).then(draw).catch(function(){})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
